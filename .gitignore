@@ -1,0 +1,30 @@
+# Local secrets & credentials — NEVER commit these!
+firmware/zoth_lattice_bot/bot_secrets.h
+.env
+.env.local
+.env.*.local
+*.pem
+*.crt
+*.key
+
+# Local RF survey captures (nearby Wi-Fi/BLE BSSIDs/SSIDs) & media exports
+survey/
+exports/
+
+# Python virtualenvs & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
+
+# Firmware & preview build artifacts
+build/
+*.bin
+*.elf
+*.map
+*.hex
+.arduino/
+shots/
+*.ppm

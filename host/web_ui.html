@@ -1,0 +1,2386 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090D" id="metaThemeColor">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ZOTH LATTICE v4.0 — ZOTH OS LAFVIN ESP32-S3 Precision Acoustic &amp; Telepresence Deck</title>
+<meta name="description" content="ZOTH OS companion console for the LAFVIN ESP32-S3 N16R8 shield: live 320x240 ST7789 TFT mirror, 16 kHz ES7210 listen-in &amp; intercom, local Whisper + Ollama voice AI, RF survey, and local/cloud archive export.">
+<meta property="og:title" content="ZOTH LATTICE v4.0 — LAFVIN ESP32-S3 Precision Deck">
+<meta property="og:description" content="Local USB-Serial &amp; LAN/Tailscale companion for the LAFVIN ESP32-S3 N16R8 shield with live 320x240 TFT mirror, 16 kHz acoustic monitor, and local voice AI.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@1nc0gn30">
+<meta name="twitter:creator" content="@1nc0gn30">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"ZOTH LATTICE v4.0 (ZOTH OS)","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, Android, iOS, Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"creator":{"@type":"Organization","name":"Neal Frazier Tech","url":"https://nullai.tech"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does ZOTH LATTICE run locally without cloud APIs?","acceptedAnswer":{"@type":"Answer","text":"Yes. Audio streaming, Whisper STT, Ollama LLM, Kokoro TTS, and the 320x240 ST7789 TFT mirror run 100% locally over USB-Serial (921600 baud) with optional LAN/Tailscale phone access."}},{"@type":"Question","name":"Is ZOTH LATTICE free and open access?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every feature including HD TFT mirroring, live 16 kHz audio listen-in, intercom, RF survey, and local/rclone archival is unlocked by default with optional voluntary support."}}]}]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root,
+[data-theme="dark"]{
+  --bg:#08090D;
+  --bg-glow-a:rgba(212,175,55,.06);
+  --bg-glow-b:rgba(56,189,248,.04);
+  --surface:#11131A;
+  --surface-2:#171A23;
+  --well:#0B0D13;
+  --glass:rgba(13,15,22,.88);
+  --border:rgba(255,255,255,.08);
+  --border-hi:rgba(255,255,255,.16);
+  --border-accent:rgba(212,175,55,.42);
+  --text:#F2EFE9;
+  --text-2:#A6A39B;
+  --muted:#73716B;
+  --accent:#D4AF37;
+  --accent-hover:#E5C34E;
+  --accent-soft:rgba(212,175,55,.13);
+  --accent-ink:#090A0E;
+  --ok:#34D399;
+  --ok-soft:rgba(52,211,153,.13);
+  --warn:#F59E0B;
+  --warn-soft:rgba(245,158,11,.14);
+  --err:#F43F5E;
+  --err-soft:rgba(244,63,94,.14);
+  --info:#38BDF8;
+  --info-soft:rgba(56,189,248,.13);
+  --bezel-bg:linear-gradient(165deg,#181C26 0%,#0B0D13 55%,#12151E 100%);
+  --bezel-rim:rgba(255,255,255,.12);
+  --bezel-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.09);
+  --card-shadow:0 1px 0 rgba(255,255,255,.03),0 10px 28px rgba(0,0,0,.32);
+  --display:'Space Grotesk',system-ui,-apple-system,sans-serif;
+  --sans:'Inter',system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --r:14px;
+  --r-sm:9px;
+  --nav-h:62px;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+
+[data-theme="light"]{
+  --bg:#FAF8F3;
+  --bg-glow-a:rgba(154,111,11,.05);
+  --bg-glow-b:rgba(3,105,161,.04);
+  --surface:#FFFFFF;
+  --surface-2:#F4F1E8;
+  --well:#EFECE2;
+  --glass:rgba(250,248,243,.92);
+  --border:rgba(16,24,40,.10);
+  --border-hi:rgba(16,24,40,.20);
+  --border-accent:rgba(154,111,11,.42);
+  --text:#101828;
+  --text-2:#475467;
+  --muted:#667085;
+  --accent:#9A6F0B;
+  --accent-hover:#7C5806;
+  --accent-soft:rgba(154,111,11,.10);
+  --accent-ink:#FAF8F3;
+  --ok:#047857;
+  --ok-soft:rgba(4,120,87,.10);
+  --warn:#B45309;
+  --warn-soft:rgba(180,83,9,.10);
+  --err:#BE123C;
+  --err-soft:rgba(190,18,60,.10);
+  --info:#0369A1;
+  --info-soft:rgba(3,105,161,.10);
+  --bezel-bg:linear-gradient(165deg,#252832 0%,#12141B 60%,#1C1F28 100%);
+  --bezel-rim:rgba(16,24,40,.22);
+  --bezel-shadow:0 16px 36px rgba(16,24,40,.16),inset 0 1px 0 rgba(255,255,255,.14);
+  --card-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;
+  min-height:100%;overflow-x:clip;-webkit-font-smoothing:antialiased;
+}
+body{
+  background:radial-gradient(circle at 12% -6%,var(--bg-glow-a),transparent 42%),
+             radial-gradient(circle at 88% 0%,var(--bg-glow-b),transparent 38%),var(--bg);
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+}
+@media(min-width:900px){body{padding-bottom:36px}}
+h1,h2,h3,.card-title{font-family:var(--display);letter-spacing:-.02em}
+.mono{font-family:var(--mono)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+.ico{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.ico-sm{width:13px;height:13px}
+
+/* ==================== TOPBAR ==================== */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:10px 16px;
+}
+.topbar-in{
+  max-width:1340px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{
+  width:34px;height:34px;border-radius:10px;flex-shrink:0;
+  background:var(--accent-soft);border:1px solid var(--border-accent);
+  display:grid;place-items:center;color:var(--accent);font:700 15px var(--mono);
+}
+.brand-text{min-width:0}
+.brand-title{
+  font:700 13px var(--mono);letter-spacing:.14em;color:var(--text);
+  display:flex;align-items:center;gap:7px;white-space:nowrap;
+}
+.ver{
+  font-size:10px;padding:1px 6px;border-radius:999px;
+  background:var(--accent-soft);border:1px solid var(--border-accent);color:var(--accent);
+}
+@media(max-width:460px){.ver{display:none}}
+.brand-sub{
+  font:500 10.5px var(--mono);color:var(--muted);
+  display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted);display:inline-block;flex-shrink:0}
+.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.dot.warn{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.dot.live{background:var(--err);box-shadow:0 0 10px var(--err);animation:pulseDot 1.25s infinite}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.32}}
+
+.top-acts{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.pill-btn{
+  min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--border-hi);
+  background:var(--surface-2);color:var(--text);font:600 11px var(--mono);letter-spacing:.05em;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:border-color .15s,background .15s,color .15s;
+}
+.pill-btn:hover{border-color:var(--border-accent)}
+.pill-btn.listening{border-color:var(--err);background:var(--err-soft);color:var(--err)}
+.pill-btn.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.icon-pill{width:36px;padding:0;justify-content:center}
+
+@media(max-width:460px){
+  .topbar{padding:7px 10px}
+  .brand{gap:7px}
+  .brand-mark{width:28px;height:28px;font-size:13px;border-radius:7px}
+  .brand-title{font-size:11.5px;letter-spacing:.08em}
+  .brand-sub{font-size:9.5px;gap:4px}
+  .top-acts{gap:5px}
+  .pill-btn{padding:0 8px;font-size:10px;min-height:32px;gap:4px}
+  .icon-pill{width:32px}
+}
+
+/* ==================== DESKTOP & MOBILE NAV ==================== */
+.desk-nav{display:none;max-width:1340px;margin:14px auto 0;padding:0 20px}
+@media(min-width:900px){.desk-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}}
+.tabs{
+  display:inline-flex;gap:4px;background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:4px;box-shadow:var(--card-shadow);
+}
+.tabs button{
+  background:transparent;border:1px solid transparent;color:var(--text-2);
+  font:600 12.5px var(--sans);padding:8px 14px;border-radius:8px;
+  display:inline-flex;align-items:center;gap:7px;transition:all .16s var(--ease);
+}
+.tabs button:hover{color:var(--text);background:var(--surface-2)}
+.tabs button.active{background:var(--accent-soft);color:var(--accent);border-color:var(--border-accent)}
+.kbd-hint{font:500 11px var(--mono);color:var(--muted)}
+.kbd-hint kbd{
+  display:inline-block;padding:1px 5px;border-radius:4px;border:1px solid var(--border-hi);
+  background:var(--surface);color:var(--text-2);font:600 10px var(--mono);margin:0 2px;
+}
+
+.mob-nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:45;
+  height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding-bottom:env(safe-area-inset-bottom);
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);
+}
+@media(min-width:900px){.mob-nav{display:none}}
+.mob-nav button{
+  background:transparent;border:none;color:var(--muted);min-height:48px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font:600 10.5px var(--sans);
+}
+.mob-nav button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mob-nav button.active{color:var(--accent)}
+
+/* ==================== LAYOUT & CARDS ==================== */
+.wrap{max-width:1340px;margin:0 auto;padding:12px 12px 20px}
+@media(min-width:900px){.wrap{padding:16px 20px 28px}}
+.view{display:none;flex-direction:column;gap:16px}
+.view.active{display:flex;animation:viewIn .24s var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.view.active{animation:none}.dot.live{animation:none}}
+
+.grid-main{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media(min-width:980px){.grid-main{grid-template-columns:1.08fr 1fr}}
+.grid-eq{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media(min-width:940px){.grid-eq{grid-template-columns:1fr 1fr}}
+.grid-bottom{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media(min-width:980px){.grid-bottom{grid-template-columns:1.22fr .95fr}}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0;
+  box-shadow:var(--card-shadow);
+}
+@media(max-width:480px){.card{padding:12px;gap:12px}}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.eyebrow{
+  font:600 10.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);
+}
+.card-title{font-size:16px;font-weight:700;color:var(--text);margin-top:2px;line-height:1.25}
+.meta{font:500 11px var(--mono);color:var(--muted)}
+
+/* ==================== TELEMETRY & SCENARIO BAR ==================== */
+.cockpit-bar{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:10px 14px;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;box-shadow:var(--card-shadow);
+}
+.tel-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:600 11px var(--mono);color:var(--text-2)}
+.tel-pill{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:7px;
+  background:var(--well);border:1px solid var(--border);color:var(--text-2);white-space:nowrap;
+}
+.tel-pill b{color:var(--text);font-weight:700}
+.tel-pill.ok b{color:var(--ok)}
+.tel-pill.warn b{color:var(--warn)}
+
+.prof-bar{
+  display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:10px;
+  background:var(--well);border:1px solid var(--border);flex-wrap:wrap;
+}
+.prof-bar .chip{
+  min-height:30px;padding:4px 10px;border-radius:7px;border:1px solid transparent;
+  background:transparent;color:var(--text-2);font:600 11.5px var(--sans);
+}
+.prof-bar .chip:hover{color:var(--text);background:var(--surface-2)}
+.prof-bar .chip.active{background:var(--accent-soft);border-color:var(--border-accent);color:var(--accent)}
+@media(max-width:560px){
+  .cockpit-bar{padding:8px 10px;gap:7px}
+  .tel-pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%;gap:5px;font-size:10px;padding-bottom:1px}
+  .tel-pills::-webkit-scrollbar{display:none}
+  .tel-pill{padding:3px 7px;flex-shrink:0}
+  .prof-bar{display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:3px;padding:3px}
+  .prof-bar .chip{text-align:center;min-height:32px;padding:4px 2px;font-size:10.5px;white-space:nowrap}
+}
+
+/* ==================== RESTRAINED BUTTON SYSTEM ==================== */
+.btn{
+  min-height:40px;padding:8px 13px;border-radius:var(--r-sm);
+  border:1px solid var(--border-hi);background:var(--surface-2);color:var(--text);
+  font:600 12.5px var(--sans);display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  text-decoration:none;white-space:nowrap;
+  transition:transform .1s var(--ease),border-color .16s,background .16s,color .16s;
+}
+.btn:hover{border-color:var(--border-accent);background:var(--well)}
+.btn:active{transform:scale(.98)}
+.btn-sm{min-height:34px;padding:5px 10px;font-size:11.5px;border-radius:8px}
+.btn-primary{
+  background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;
+}
+.btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--accent-ink)}
+.btn-accent-soft{
+  background:var(--accent-soft);color:var(--accent);border-color:var(--border-accent);
+}
+.btn-accent-soft:hover{background:var(--accent);color:var(--accent-ink)}
+.btn-ok-soft{background:var(--ok-soft);color:var(--ok);border-color:rgba(52,211,153,.35)}
+.btn-err-soft{background:var(--err-soft);color:var(--err);border-color:rgba(244,63,94,.38)}
+.btn-err-soft.active{background:var(--err);color:#fff;border-color:var(--err);box-shadow:0 0 22px rgba(244,63,94,.32)}
+.btn-toggle.active{background:var(--accent-soft);color:var(--accent);border-color:var(--border-accent)}
+.btn-ok-toggle.active{background:var(--ok-soft);color:var(--ok);border-color:rgba(52,211,153,.42)}
+
+.btn-group-inline{
+  display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;
+  background:var(--well);border:1px solid var(--border);border-radius:9px;padding:3px;
+}
+.btn-group-inline .btn-sm{min-height:30px;border-color:transparent;background:transparent;color:var(--text-2)}
+.btn-group-inline .btn-sm:hover{color:var(--text);background:var(--surface-2)}
+.btn-group-inline .btn-sm.active{background:var(--surface);border-color:var(--border-accent);color:var(--accent)}
+.btn-group-inline .btn-sm.is-danger{background:var(--err-soft);border-color:rgba(244,63,94,.4);color:var(--err)}
+
+.input,.select{
+  width:100%;min-height:40px;padding:8px 12px;border-radius:var(--r-sm);
+  border:1px solid var(--border-hi);background:var(--well);color:var(--text);
+  font:500 13px var(--sans);outline:none;transition:border-color .15s;
+}
+.input:focus,.select:focus{border-color:var(--accent)}
+
+/* ==================== MACHINED LAFVIN HARDWARE CHASSIS ==================== */
+.hud-bar{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;
+  background:var(--well);border:1px solid var(--border);border-radius:10px;padding:4px;
+}
+.hud-bar button{
+  min-height:34px;border:1px solid transparent;border-radius:7px;background:transparent;
+  color:var(--text-2);font:600 11.5px var(--mono);transition:all .15s var(--ease);
+}
+.hud-bar button:hover{color:var(--text)}
+.hud-bar button.active{
+  background:var(--surface);border-color:var(--border-accent);color:var(--accent);
+  box-shadow:0 1px 4px rgba(0,0,0,.18);
+}
+@media(max-width:460px){.hud-bar button{font-size:10.5px;padding:0 2px}}
+
+.hw-chassis{
+  background:var(--bezel-bg);border:1px solid var(--bezel-rim);border-radius:14px;
+  padding:12px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:var(--bezel-shadow);
+}
+.hw-chassis-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font:600 10px var(--mono);letter-spacing:.12em;color:#9CA3AF;padding:0 2px;
+}
+.hw-leds{display:inline-flex;align-items:center;gap:10px}
+.hw-led{display:inline-flex;align-items:center;gap:5px}
+.hw-led i{width:6px;height:6px;border-radius:50%;background:#334155;display:inline-block}
+.hw-led.is-on i{background:#34D399;box-shadow:0 0 7px #34D399}
+.hw-led.is-gold i{background:#D4AF37;box-shadow:0 0 7px #D4AF37}
+
+.screen-box{
+  position:relative;width:100%;aspect-ratio:4/3;background:#020306;
+  border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.12);
+  box-shadow:inset 0 0 24px rgba(0,0,0,.9);cursor:pointer;
+}
+.touch-guide{
+  position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;
+  transition:opacity .18s var(--ease);
+  display:grid;grid-template-rows:28% 44% 28%;grid-template-columns:22% 78%;
+  font:600 9.5px var(--mono);letter-spacing:.1em;color:rgba(245,230,171,.88);
+  text-shadow:0 1px 4px rgba(0,0,0,.95);
+}
+.screen-box:hover .touch-guide{opacity:1}
+.touch-guide span{display:flex;align-items:center;justify-content:center;border:1px dashed rgba(212,175,55,.16);background:rgba(4,6,10,.18)}
+.touch-guide .tg-up{grid-column:1 / -1}
+.touch-guide .tg-dn{grid-column:1 / -1}
+.hw-led.is-tube i{background:var(--tube-col,#D4AF37);box-shadow:0 0 8px var(--tube-col,#D4AF37)}
+#tftLiveImg,#tftSimCanvas{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  image-rendering:pixelated;object-fit:fill;
+}
+#tftLiveImg{opacity:0;z-index:2;pointer-events:none;transition:opacity .18s ease}
+#tftLiveImg.ready{opacity:1;pointer-events:auto}
+.screen-badge{
+  background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.4);
+  border-radius:5px;padding:1px 7px;font:700 9.5px var(--mono);color:#F5E6AB;white-space:nowrap;
+}
+.telemetry-strip{
+  width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;
+  font:500 10.5px var(--mono);color:#9CA3AF;padding:2px 2px 0;
+}
+@media(max-width:480px){
+  .hw-chassis{padding:10px;gap:8px}
+  .hw-chassis-top{font-size:9.5px;letter-spacing:.08em}
+  .hw-leds{gap:7px}
+  .telemetry-strip{font-size:9.5px;flex-wrap:nowrap}
+  #hudMemMeta{display:none}
+}
+.tube-swatch{
+  width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;
+  vertical-align:middle;box-shadow:0 0 6px currentColor;flex-shrink:0;
+}
+.vis-preview-wrap{
+  background:var(--bezel-bg);border:1px solid var(--bezel-rim);border-radius:12px;
+  padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--bezel-shadow);
+}
+.vis-preview-screen{
+  position:relative;width:100%;aspect-ratio:4/3;background:#020306;border-radius:7px;
+  overflow:hidden;border:1px solid rgba(255,255,255,.1);
+}
+.vis-preview-screen img{width:100%;height:100%;display:block;image-rendering:pixelated;object-fit:fill}
+.rf-bars{display:inline-flex;align-items:flex-end;gap:2px;height:12px;margin-right:6px;vertical-align:middle}
+.rf-bars i{width:3px;border-radius:1px;background:var(--border-hi);display:block}
+.rf-bars i.on.hi{background:var(--ok)}
+.rf-bars i.on.mid{background:var(--accent)}
+.rf-bars i.on.lo{background:var(--muted)}
+.kind-pill{
+  display:inline-block;padding:1px 6px;border-radius:5px;font:700 9.5px var(--mono);letter-spacing:.06em;
+  border:1px solid var(--border-hi);background:var(--well);color:var(--text-2);
+}
+.kind-pill.wifi{border-color:var(--border-accent);background:var(--accent-soft);color:var(--accent)}
+.kind-pill.ble{border-color:rgba(52,211,153,.35);background:var(--ok-soft);color:var(--ok)}
+
+.bright-row{
+  display:flex;align-items:center;gap:8px;width:100%;
+  background:var(--well);border:1px solid var(--border);border-radius:9px;padding:6px 10px;
+}
+.bright-row label{font:600 10.5px var(--mono);color:var(--muted);letter-spacing:.08em;white-space:nowrap}
+.bright-row input[type="range"]{flex:1;min-width:60px;accent-color:var(--accent);min-height:24px}
+.bright-row .bval{font:700 11px var(--mono);color:var(--accent);min-width:34px;text-align:right}
+.bright-presets{display:inline-flex;gap:4px;flex-shrink:0}
+.bright-presets button{
+  min-height:26px;padding:0 7px;border-radius:6px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text-2);font:600 10px var(--mono);
+}
+.bright-presets button.active{border-color:var(--border-accent);background:var(--accent-soft);color:var(--accent)}
+
+.hw-controls{display:flex;flex-direction:column;gap:8px}
+.dpad-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dpad-row .btn{min-height:38px;padding:6px 4px;font:600 11px var(--mono)}
+.trigger-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.trigger-row .btn{min-height:38px;padding:6px 8px;font:600 11.5px var(--mono)}
+
+/* Collapsible Progressive Disclosure Drawers */
+.drawer{
+  border:1px solid var(--border);border-radius:10px;background:var(--well);overflow:hidden;
+}
+.drawer summary{
+  list-style:none;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  cursor:pointer;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-2);
+  user-select:none;
+}
+.drawer summary::-webkit-details-marker{display:none}
+.drawer summary:hover{color:var(--text)}
+.drawer[open] summary{border-bottom:1px solid var(--border);color:var(--accent)}
+.drawer-chev{transition:transform .18s var(--ease)}
+.drawer[open] .drawer-chev{transform:rotate(180deg)}
+.drawer-body{padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+
+/* ==================== ACOUSTIC CONSOLE (RIGHT) ==================== */
+.btn-listen-hero{
+  min-height:48px;width:100%;border-radius:11px;font:700 12.5px var(--mono);letter-spacing:.08em;
+  border:1px solid var(--border-hi);background:var(--surface-2);color:var(--text);
+}
+.btn-listen-hero:hover{border-color:var(--border-accent)}
+.btn-listen-hero.active{
+  background:var(--err);border-color:var(--err);color:#fff;
+  box-shadow:0 0 26px rgba(244,63,94,.32);
+}
+
+.scope-box{
+  position:relative;width:100%;height:142px;background:#07090F;
+  border:1px solid var(--border-hi);border-radius:10px;overflow:hidden;
+}
+#liveScope{width:100%;height:100%;display:block}
+.scope-hud{
+  position:absolute;top:7px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;
+  font:600 10px var(--mono);color:#9CA3AF;pointer-events:none;white-space:nowrap;
+}
+.scope-hud span{overflow:hidden;text-overflow:ellipsis}
+.vu-bars{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:8px}
+.vu-seg{background:var(--well);border:1px solid var(--border);border-radius:2px}
+.vu-seg.c{background:var(--ok);border-color:transparent}
+.vu-seg.g{background:var(--ok);border-color:transparent}
+.vu-seg.a{background:var(--accent);border-color:transparent}
+.vu-seg.r{background:var(--err);border-color:transparent}
+
+.mixer-well{
+  background:var(--well);border:1px solid var(--border);border-radius:10px;
+  padding:10px 12px;display:flex;flex-direction:column;gap:8px;
+}
+.slider-row{display:flex;align-items:center;gap:10px}
+.slider-row label{font:600 10.5px var(--mono);color:var(--text-2);text-transform:uppercase;min-width:86px}
+.slider-row input[type="range"]{flex:1;accent-color:var(--accent);min-height:28px}
+.slider-val{font:700 11.5px var(--mono);color:var(--accent);min-width:44px;text-align:right}
+
+.intercom-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.intercom-row .btn{min-height:44px;font:700 12px var(--mono);letter-spacing:.03em}
+.action-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+
+.hint-banner{
+  background:var(--warn-soft);border:1px solid rgba(245,158,11,.42);border-radius:9px;
+  padding:8px 11px;font:500 11.5px var(--mono);color:var(--warn);display:none;
+  align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+
+/* ==================== CHIPS, FEEDS, EXPORTS, TABLES ==================== */
+.chip-grid{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid var(--border-hi);
+  background:var(--surface);color:var(--text-2);font:600 11px var(--mono);
+  transition:all .14s;
+}
+.chip:hover{color:var(--text);border-color:var(--border-accent)}
+.chip.active{background:var(--accent-soft);border-color:var(--border-accent);color:var(--accent)}
+
+.seg-pills{
+  display:inline-flex;gap:3px;background:var(--well);border:1px solid var(--border);
+  border-radius:8px;padding:3px;flex-wrap:wrap;
+}
+.seg-pills button{
+  background:transparent;border:none;color:var(--text-2);font:600 11px var(--mono);
+  padding:5px 9px;border-radius:6px;
+}
+.seg-pills button.active{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+
+.export-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+@media(max-width:540px){.export-actions{grid-template-columns:1fr}}
+.exp-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--border);
+  font:500 11.5px var(--mono);
+}
+.exp-badges{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.badge-ok{padding:2px 7px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-size:10px;font-weight:700}
+.badge-run{padding:2px 7px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-size:10px;font-weight:700}
+.badge-err{padding:2px 7px;border-radius:999px;background:var(--err-soft);color:var(--err);font-size:10px;font-weight:700}
+
+.chat-feed{
+  background:var(--well);border:1px solid var(--border);border-radius:10px;
+  padding:10px;min-height:170px;max-height:360px;overflow-y:auto;
+  display:flex;flex-direction:column;gap:8px;
+}
+.msg{
+  padding:9px 12px;border-radius:10px;max-width:92%;font-size:13px;word-break:break-word;
+  border:1px solid var(--border);background:var(--surface);
+}
+.msg.user{align-self:flex-end;border-color:var(--border-hi);background:var(--surface-2)}
+.msg.assistant{align-self:flex-start;border-color:var(--border-accent);background:var(--accent-soft)}
+.msg-role{font:700 10px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+
+.clip-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:9px;
+  padding:9px 11px;display:flex;flex-direction:column;gap:7px;
+}
+.clip-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 11.5px var(--mono)}
+.clip-card audio{width:100%;height:34px}
+.cap-item{
+  padding:9px 11px;border-radius:9px;background:var(--ok-soft);
+  border:1px solid rgba(52,211,153,.32);font-size:13px;display:flex;flex-direction:column;gap:4px;
+}
+.cap-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 10px var(--mono);color:var(--ok)}
+
+.list-box{
+  background:var(--well);border:1px solid var(--border);border-radius:10px;
+  padding:8px;min-height:64px;max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;
+}
+.list-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;
+}
+.code-box{
+  background:var(--well);border:1px solid var(--border);border-radius:9px;
+  padding:9px 12px;font:500 11.5px var(--mono);color:var(--accent);overflow-wrap:anywhere;
+}
+.kpi-row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:640px){.kpi-row{grid-template-columns:repeat(4,1fr)}}
+.kpi-row-3{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:560px){.kpi-row-3{grid-template-columns:repeat(3,1fr)}}
+.kpi{background:var(--well);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.kpi .k{font:600 10px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.kpi .v{font:700 19px var(--display);color:var(--text);margin-top:3px}
+
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font:500 11.5px var(--mono);min-width:440px}
+th,td{padding:8px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+
+.pre-box{
+  background:var(--well);color:var(--text);border:1px solid var(--border-hi);border-radius:10px;
+  padding:11px 13px;font:500 11px var(--mono);white-space:pre-wrap;
+  word-break:break-word;max-height:260px;overflow-y:auto;line-height:1.5;
+}
+.qr-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  background:var(--well);border:1px solid var(--border);border-radius:10px;padding:14px;
+}
+.qr-frame{background:#fff;padding:8px;border-radius:10px;width:168px;height:168px;display:grid;place-items:center;border:1px solid var(--border)}
+.qr-frame img{width:152px;height:152px;display:block}
+
+/* Fullscreen TFT Cinema Modal */
+.modal-bg{
+  position:fixed;inset:0;z-index:80;background:rgba(6,8,13,.94);backdrop-filter:blur(10px);
+  display:none;align-items:center;justify-content:center;padding:18px;flex-direction:column;gap:14px;
+}
+.modal-bg.open{display:flex}
+.modal-img{
+  width:min(94vw,760px);aspect-ratio:4/3;image-rendering:pixelated;border-radius:12px;
+  border:1px solid var(--border-accent);background:#000;object-fit:fill;
+  box-shadow:0 24px 64px rgba(0,0,0,.75);
+}
+
+.toast{
+  position:fixed;left:50%;bottom:calc(var(--nav-h) + 16px);transform:translateX(-50%) translateY(14px);
+  background:var(--surface);color:var(--text);border:1px solid var(--border-accent);border-radius:999px;
+  padding:9px 18px;font:600 12px var(--mono);opacity:0;pointer-events:none;transition:all .2s var(--ease);z-index:90;
+  white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 30px rgba(0,0,0,.35);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.deck-footer{
+  margin-top:8px;padding:14px 4px 4px;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font:500 11.5px var(--mono);color:var(--muted);
+}
+.deck-footer a{color:var(--accent);text-decoration:none}
+.deck-footer a:hover{text-decoration:underline}
+.footer-support{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">Z</div>
+      <div class="brand-text">
+        <div class="brand-title">ZOTH LATTICE <span class="ver">v4.0</span></div>
+        <div class="brand-sub"><span class="dot" id="topDot"></span><span id="topStatus">CONNECTING...</span></div>
+      </div>
+    </div>
+    <div class="top-acts">
+      <button class="pill-btn" id="topListenBtn" title="Toggle 16 kHz Live Listen-In (M)">
+        <span class="dot" id="topListenDot"></span>
+        <span id="topListenTxt">LISTEN IN</span>
+      </button>
+      <button class="pill-btn" id="topModePill">IDLE</button>
+      <button class="pill-btn icon-pill" id="btnThemeToggle" title="Toggle Obsidian Dark / Editorial Ivory Light (T)" aria-label="Toggle color theme">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="desk-nav" id="deskNav" aria-label="Workspace sections">
+  <div class="tabs">
+    <button class="active" data-tab="live">Live Console</button>
+    <button data-tab="ai">AI &amp; Voice</button>
+    <button data-tab="visuals">Visuals &amp; Audio</button>
+    <button data-tab="rf">RF &amp; Wi-Fi</button>
+    <button data-tab="phone">Phone &amp; Logs</button>
+  </div>
+  <div class="kbd-hint" aria-hidden="true"><kbd>M</kbd> Listen · <kbd>H</kbd> HUD · <kbd>F</kbd> Expand · <kbd>T</kbd> Theme</div>
+</nav>
+
+<main class="wrap">
+  <!-- ==================== TAB 1: LIVE PRECISION CONSOLE ==================== -->
+  <section class="view active" id="tab-live">
+    <div class="cockpit-bar" aria-label="Silicon telemetry and scenario profiles">
+      <div class="tel-pills">
+        <span class="tel-pill ok" id="telTemp">TEMP <b>--°C</b></span>
+        <span class="tel-pill" id="telUp">UP <b>00:00</b></span>
+        <span class="tel-pill" id="telHeap">HEAP <b>--K</b></span>
+        <span class="tel-pill" id="telGain">MIC <b>+33.5dB</b></span>
+        <span class="tel-pill" id="telUr">UR <b>0</b></span>
+      </div>
+      <div class="prof-bar" id="profileBar" role="group" aria-label="Operating profiles">
+        <button class="chip" data-profile="desk" title="Lattice HUD, normal desk voice AI">Desk AI</button>
+        <button class="chip" data-profile="stealth" title="Max mic sensitivity, physical screen dark, speaker muted, silent monitor ON">Stealth</button>
+        <button class="chip" data-profile="night" title="Big amber desk clock HUD, gentle 35% volume">Night Clock</button>
+        <button class="chip" data-profile="loud" title="Telemetry HUD, lower mic gain, raised VAD threshold">Loud Room</button>
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <!-- LEFT: MACHINED LAFVIN ESP32-S3 HARDWARE DECK -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">LAFVIN ESP32-S3 N16R8</div>
+            <h1 class="card-title">320×240 Hardware Display</h1>
+          </div>
+          <div class="btn-group-inline" role="group" aria-label="Display mirror controls">
+            <button class="btn btn-sm active" id="btnMirrorToggle">Live</button>
+            <button class="btn btn-sm active" id="btnHdToggle" title="Toggle native 320x240 HD vs fast 160x120">320p</button>
+            <button class="btn btn-sm" id="btnStealthToggle" title="Blank physical screen while keeping mirror &amp; audio active">Stealth</button>
+            <button class="btn btn-sm" id="btnSnapNow" title="Capture crisp 320x240 PNG frame">Snap</button>
+            <button class="btn btn-sm" id="btnExpandTft" title="Fullscreen TFT mirror (F)" aria-label="Expand display fullscreen">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="hud-bar" id="hudModeBar" role="group" aria-label="On-board 320x240 HUD mode">
+          <button class="active" data-hud="lattice">Lattice</button>
+          <button data-hud="scope">Audio Scope</button>
+          <button data-hud="cockpit">Telemetry</button>
+          <button data-hud="clock">Desk Clock</button>
+        </div>
+
+        <div class="hw-chassis">
+          <div class="hw-chassis-top">
+            <span style="white-space:nowrap">ST7789 · 4:3 TFT</span>
+            <div class="hw-leds">
+              <span class="hw-led is-tube" id="ledTube"><i></i><span id="ledTubeTxt">AMBER</span></span>
+              <span class="hw-led is-on" id="ledUsb"><i></i>USB</span>
+              <span class="hw-led is-gold" id="ledVad"><i></i>VAD</span>
+              <span class="screen-badge" id="screenBadge">SYNC</span>
+            </div>
+          </div>
+          <div class="screen-box" id="tftScreenBox" title="Tap center to Select, top/bottom to navigate menu, left for Back">
+            <canvas id="tftSimCanvas" width="320" height="240" aria-label="Fallback display preview"></canvas>
+            <img id="tftLiveImg" alt="Live captured 320x240 TFT display from LAFVIN ESP32-S3">
+            <div class="touch-guide" aria-hidden="true">
+              <span class="tg-up">▲ UP</span>
+              <span>← BACK</span>
+              <span>◆ SELECT</span>
+              <span class="tg-dn">▼ DOWN</span>
+            </div>
+          </div>
+          <div class="telemetry-strip">
+            <span id="hudFieldMeta">FIELD: --</span>
+            <span id="hudAudioMeta">VOL 75% · MIC +33.5dB</span>
+            <span id="hudMemMeta">PSRAM -- MB</span>
+          </div>
+        </div>
+
+        <div class="bright-row" aria-label="Physical TFT brightness control">
+          <label for="tftBrightSlider">BACKLIGHT</label>
+          <input type="range" id="tftBrightSlider" min="0" max="100" step="5" value="100">
+          <span class="bval" id="tftBrightVal">100%</span>
+          <div class="bright-presets" id="brightPresets">
+            <button data-bright="25">25%</button>
+            <button data-bright="60">60%</button>
+            <button class="active" data-bright="100">100%</button>
+          </div>
+        </div>
+
+        <div class="hw-controls">
+          <div class="dpad-row">
+            <button class="btn" data-rbtn="up" title="Up (ArrowUp)">▲ UP</button>
+            <button class="btn" data-rbtn="down" title="Down (ArrowDown)">▼ DN</button>
+            <button class="btn btn-accent-soft" data-rbtn="select" title="Select (Enter)">◆ SEL</button>
+            <button class="btn" data-rbtn="menu">MENU</button>
+            <button class="btn" data-rbtn="back" title="Back (Esc)">BACK</button>
+          </div>
+          <div class="trigger-row">
+            <button class="btn btn-ok-soft" data-rbtn="ptt">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              PTT
+            </button>
+            <button class="btn btn-accent-soft" data-rbtn="barge">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Barge
+            </button>
+            <button class="btn btn-err-soft" data-rbtn="silence">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+              Stop
+            </button>
+          </div>
+        </div>
+
+        <details class="drawer">
+          <summary>
+            <span>On-Device Menu Jumps</span>
+            <svg class="ico ico-sm drawer-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="drawer-body">
+            <div class="chip-grid" id="quickMenuStrip" aria-label="On-device menu shortcuts">
+              <button class="chip" data-mjump="main">Menu</button>
+              <button class="chip" data-mjump="modes">Personas</button>
+              <button class="chip" data-mjump="history">History</button>
+              <button class="chip" data-mjump="wardrive">RF Scan</button>
+              <button class="chip" data-mjump="wifi">Wi-Fi</button>
+              <button class="chip" data-mjump="settings">Settings</button>
+              <button class="chip" data-mjump="system">System</button>
+              <button class="chip" data-mjump="close">Live View</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- RIGHT: PRECISION ES7210 ACOUSTIC & INTERCOM CONSOLE -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">ES7210 4-Mic Array · ES8311 DAC</div>
+            <h2 class="card-title">Acoustic Monitor &amp; Intercom</h2>
+          </div>
+          <span class="meta" id="listenListeners">0 listening · STANDBY</span>
+        </div>
+
+        <button class="btn btn-listen-hero" id="btnListenMain">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          <span id="listenMainLabel">START LIVE LISTEN-IN (16 KHZ)</span>
+        </button>
+
+        <div class="scope-box">
+          <canvas id="liveScope" aria-label="Live ES7210 microphone waveform and 24-band peak-hold FFT spectrum"></canvas>
+          <div class="scope-hud">
+            <span id="scopeState">MIC IDLE · FLR 0.007</span>
+            <span id="scopeStats">DVR 0.0s · 16 kHz</span>
+          </div>
+        </div>
+        <div class="vu-bars" id="vuBars" aria-label="24-segment microphone VU meter"></div>
+
+        <div class="mixer-well">
+          <div class="slider-row">
+            <label for="phoneGain">Phone Boost</label>
+            <input type="range" id="phoneGain" min="0.5" max="3.5" step="0.1" value="1.5">
+            <span class="slider-val" id="phoneGainVal">1.5×</span>
+            <button class="btn btn-sm btn-toggle active" id="btnVoiceDsp" title="110 Hz High-Pass + Soft Compressor for vocal clarity">DSP: ON</button>
+          </div>
+          <div class="slider-row">
+            <label for="liveVolSlider">Board Spkr</label>
+            <input type="range" id="liveVolSlider" min="0" max="100" value="75">
+            <span class="slider-val" id="liveVolVal">75%</span>
+            <button class="btn btn-sm" id="btnMuteSpkr" title="Mute/unmute physical LAFVIN speaker">Mute</button>
+          </div>
+        </div>
+
+        <div class="hint-banner" id="httpsMicHint">
+          <span>Phone mic intercom needs HTTPS on LAN/5G.</span>
+          <a class="btn btn-sm btn-primary" id="btnOpenHttpsMic" href="#">Open HTTPS</a>
+        </div>
+
+        <div class="intercom-row">
+          <button class="btn btn-primary" id="btnIntercomHold">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            HOLD · TALK TO DEVICE
+          </button>
+          <button class="btn btn-accent-soft" id="btnVoiceAskHold">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            HOLD · ASK ZOTH AI
+          </button>
+        </div>
+
+        <div style="display:flex;gap:8px">
+          <input class="input" id="quickSpeakInput" type="text" placeholder="Type text to speak out of LAFVIN speaker...">
+          <button class="btn btn-accent-soft" id="btnQuickSpeak" style="flex-shrink:0">Speak</button>
+        </div>
+
+        <div class="action-grid-2">
+          <button class="btn btn-sm btn-ok-toggle" id="btnSilentListen">Silent Monitor: OFF</button>
+          <button class="btn btn-sm btn-ok-toggle" id="btnLiveCaptions">Live Captions: OFF</button>
+          <button class="btn btn-sm" id="btnBookmarkClip">Bookmark 15s Clip</button>
+          <a class="btn btn-sm" id="btnSaveDvr" href="/api/audio/clip.wav?sec=30" download="zoth_live_30s.wav">Save Last 30s (.wav)</a>
+        </div>
+
+        <details class="drawer">
+          <summary>
+            <span>Quick Phrases &amp; Hardware Chimes (15)</span>
+            <svg class="ico ico-sm drawer-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="drawer-body">
+            <div class="meta">VOICE PHRASES</div>
+            <div class="chip-grid" id="quickPhrases">
+              <button class="chip" data-say-quick="One moment please.">One moment</button>
+              <button class="chip" data-say-quick="I will be right there.">Be right there</button>
+              <button class="chip" data-say-quick="Check the screen.">Check screen</button>
+              <button class="chip" data-say-quick="System status online.">Status online</button>
+            </div>
+            <div class="meta">SYNTHESIZED SFX CHIMES</div>
+            <div class="chip-grid" id="sfxGrid"></div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- BOTTOM OPERATIONS ROW: LIVE FEED + PASSPORT/DRIVE EXPORT -->
+    <div class="grid-bottom">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Whisper Captions · AI Chat · Audio Vault</div>
+            <h2 class="card-title">Live Activity Stream</h2>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <div class="seg-pills" id="feedFilterBar">
+              <button class="active" data-feed="all">All</button>
+              <button data-feed="captions">Captions</button>
+              <button data-feed="chat">AI Chat</button>
+              <button data-feed="clips">Clips</button>
+            </div>
+            <span class="meta" id="liveMetrics">STT 0ms · TTFA 0ms · idle</span>
+          </div>
+        </div>
+        <div class="chat-feed" id="liveChatPreview" style="min-height:132px;max-height:240px">
+          <div class="meta">Waiting for voice, live captions, or commands...</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <input class="input" id="liveQuickAskInput" type="text" placeholder="Ask Zoth AI directly (speaks reply out of LAFVIN)...">
+          <button class="btn btn-primary" id="btnLiveQuickAsk" style="flex-shrink:0">Ask AI</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow" id="exportStorageEyebrow">Archive Drive &amp; Cloud Sync: Checking...</div>
+            <h2 class="card-title">Archive &amp; Cloud Export</h2>
+          </div>
+          <div class="seg-pills" id="exportDestBar" aria-label="Export destination">
+            <button class="active" data-dest="both">Both</button>
+            <button data-dest="passport">Drive</button>
+            <button data-dest="gdrive">Cloud</button>
+          </div>
+        </div>
+        <div class="export-actions">
+          <button class="btn btn-sm" id="btnExpSnap">HD TFT Snap</button>
+          <button class="btn btn-sm" id="btnExpDvr">30s Audio WAV</button>
+          <button class="btn btn-sm btn-accent-soft" id="btnExpBundle">Full Bundle</button>
+        </div>
+        <div class="list-box" id="exportJobList" style="min-height:80px;max-height:175px">
+          <div class="meta">Archives snapshots, WAV clips &amp; telemetry JSON to local/external drive + optional rclone remote.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: AI, VOICE, PERSONAS & AGENTS ==================== -->
+  <section class="view" id="tab-ai">
+    <div class="grid-main">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Conversational Brain (Ollama + Local Skills)</div>
+            <h2 class="card-title">Live Transcript &amp; Chat</h2>
+          </div>
+          <button class="btn btn-sm btn-err-soft" id="btnClearChat">Clear</button>
+        </div>
+        <div class="chat-feed" id="chatFeed"></div>
+        <div style="display:flex;gap:8px">
+          <input class="input" id="chatInput" type="text" placeholder="Ask Zoth, set timer, remember note, or control board...">
+          <button class="btn btn-primary" id="btnChatSend" style="flex-shrink:0">Send</button>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-accent-soft" id="btnBoardRec">Record Board Mic (5.5s)</button>
+          <button class="btn btn-sm" id="btnBargeAi">Interrupt Speech</button>
+          <a class="btn btn-sm" href="/api/audio/last-mic.wav" download="zoth_last_mic.wav">Last Utterance .wav</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Hardware-Synced Personas &amp; Voice</div>
+            <h2 class="card-title">AI Identity &amp; Speech Pipeline</h2>
+          </div>
+          <span class="meta" id="engineStatus">STT / TTS</span>
+        </div>
+        <div class="chip-grid" id="personaBar"></div>
+        <div class="grid-eq" style="gap:10px">
+          <div>
+            <div class="meta" style="margin-bottom:4px">OLLAMA MODEL</div>
+            <select class="select" id="selModel" aria-label="Ollama model"></select>
+          </div>
+          <div>
+            <div class="meta" style="margin-bottom:4px">VOICE MODE</div>
+            <select class="select" id="selVoiceMode" aria-label="Voice trigger mode">
+              <option value="open">Open Hands-Free</option>
+              <option value="wake">Wake Word ("Zoth")</option>
+              <option value="ptt">Push-to-Talk Only</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-eq" style="gap:10px">
+          <div>
+            <div class="meta" style="margin-bottom:4px">KOKORO VOICE</div>
+            <select class="select" id="selVoice" aria-label="Kokoro TTS voice">
+              <option value="af_heart">af_heart (Warm)</option>
+              <option value="af_bella">af_bella (Clear)</option>
+              <option value="af_nova">af_nova (Crisp)</option>
+              <option value="am_adam">am_adam (Deep)</option>
+              <option value="am_michael">am_michael (Studio)</option>
+              <option value="bm_george">bm_george (British)</option>
+            </select>
+          </div>
+          <div>
+            <div class="meta" style="margin-bottom:4px">SPEECH SPEED (<span id="speedVal">1.08×</span>)</div>
+            <input type="range" id="rngSpeed" min="0.85" max="1.35" step="0.03" value="1.08" style="width:100%;accent-color:var(--accent);min-height:38px">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-eq">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Countdown Timers (Synced to TFT)</div>
+            <h2 class="card-title">Active Timers</h2>
+          </div>
+          <button class="btn btn-sm btn-err-soft" id="btnCancelTimers">Cancel All</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm" data-timer="60">+1m</button>
+          <button class="btn btn-sm" data-timer="300">+5m</button>
+          <button class="btn btn-sm" data-timer="900">+15m</button>
+          <input class="input" id="timerSecIn" type="text" placeholder="Seconds" style="width:94px">
+          <button class="btn btn-sm btn-primary" id="btnAddTimer">Set</button>
+        </div>
+        <div class="list-box" id="timerList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Persistent Voice Memory &amp; Agents</div>
+            <h2 class="card-title">Memory Vault &amp; Dispatch</h2>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <input class="input" id="memIn" type="text" placeholder="Save a persistent note...">
+          <button class="btn btn-sm btn-accent-soft" id="btnAddMem">Save</button>
+        </div>
+        <div class="list-box" id="memList"></div>
+        <div style="display:flex;gap:6px">
+          <select class="select" id="selAgent" style="width:116px;flex-shrink:0" aria-label="Agent">
+            <option value="hermes">hermes</option>
+            <option value="agy">agy</option>
+          </select>
+          <input class="input" id="agentTaskIn" type="text" placeholder="Dispatch task to workstation agent...">
+          <button class="btn btn-sm btn-primary" id="btnSpawnAgent">Run</button>
+        </div>
+        <div class="list-box" id="agentList" style="min-height:56px;max-height:110px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: VISUALS & AUDIO HARDWARE ==================== -->
+  <section class="view" id="tab-visuals">
+    <div class="grid-eq">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">320×240 ST7789 Lattice Engine</div>
+            <h2 class="card-title">Fields, Ramps &amp; Phosphor Tubes</h2>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm btn-toggle" id="btnSobel">Sobel</button>
+            <button class="btn btn-sm btn-toggle" id="btnReact">React</button>
+            <button class="btn btn-sm btn-err-soft" id="btnPause">Pause</button>
+          </div>
+        </div>
+        <div class="meta">VISUAL FIELD</div>
+        <div class="chip-grid" id="fieldGrid"></div>
+        <div class="meta">GLYPH RAMP</div>
+        <div class="chip-grid" id="rampGrid"></div>
+        <div class="meta">PHOSPHOR TUBE</div>
+        <div class="chip-grid" id="tubeGrid"></div>
+        <div class="vis-preview-wrap">
+          <div class="hw-chassis-top">
+            <span id="visPreviewMeta">LIVE SHADER MONITOR · 320×240</span>
+            <div style="display:inline-flex;gap:5px">
+              <button class="btn btn-sm" id="btnVisLattice" style="min-height:24px;padding:2px 8px;font-size:10px">Show Lattice</button>
+              <button class="btn btn-sm btn-accent-soft" id="btnVisShuffle" style="min-height:24px;padding:2px 8px;font-size:10px">Shuffle</button>
+            </div>
+          </div>
+          <div class="vis-preview-screen">
+            <img id="visPreviewImg" src="/api/screen.png" alt="Live preview of selected visual field, glyph ramp, and phosphor tube on LAFVIN display">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">ES8311 DAC &amp; ES7210 4-Mic ADC</div>
+            <h2 class="card-title">Hardware Audio Tuning</h2>
+          </div>
+          <button class="btn btn-sm btn-accent-soft" id="btnAudioDiag">Run Audio Diag</button>
+        </div>
+        <div class="mixer-well">
+          <div class="slider-row">
+            <label for="rngVol">Speaker Vol</label>
+            <input type="range" id="rngVol" min="0" max="100" value="75">
+            <span class="slider-val" id="volVal">75%</span>
+          </div>
+          <div class="slider-row">
+            <label for="rngMicGain">ES7210 Gain</label>
+            <input type="range" id="rngMicGain" min="0" max="255" value="228">
+            <span class="slider-val" id="micGainVal">228</span>
+          </div>
+          <div class="slider-row">
+            <label for="rngVadThresh">VAD Thresh</label>
+            <input type="range" id="rngVadThresh" min="6" max="40" value="11">
+            <span class="slider-val" id="vadThreshVal">11</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-ok-toggle" id="btnVadToggle">Hands-Free VAD: ON</button>
+          <button class="btn btn-sm" id="btnRecalFloor">Recal Noise Floor</button>
+          <button class="btn btn-sm" id="btnPingBoard">Ping Board</button>
+          <button class="btn btn-sm btn-err-soft" id="btnClearBoard">Reset Display</button>
+        </div>
+        <div class="meta">ACOUSTIC SPEAKER TONE TEST (ES8311)</div>
+        <div class="chip-grid" id="toneTestGrid">
+          <button class="chip" data-tone="440">440 Hz</button>
+          <button class="chip" data-tone="880">880 Hz</button>
+          <button class="chip" data-tone="1000">1 kHz</button>
+          <button class="chip" data-tone="sweep">Chirp Sweep</button>
+        </div>
+        <div class="kpi-row-3">
+          <div class="kpi"><div class="k">ESP32-S3 Temp</div><div class="v" id="hwTempKpi">--°C</div></div>
+          <div class="kpi"><div class="k">Uptime</div><div class="v" id="hwUpKpi">00:00</div></div>
+          <div class="kpi"><div class="k">Heap / PSRAM</div><div class="v" id="hwMemKpi">--</div></div>
+        </div>
+        <div class="pre-box" id="audioDiagBox" style="max-height:150px">Audio diagnostics idle.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: RF SURVEY & BOARD WI-FI ==================== -->
+  <section class="view" id="tab-rf">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">Passive 2.4 GHz Wi-Fi &amp; BLE Survey</div>
+          <h2 class="card-title">ESP32-S3 RF Scanner &amp; Defensive Audit</h2>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm" id="btnScanWifi">Scan Wi-Fi</button>
+          <button class="btn btn-sm" id="btnScanBle">Scan BLE</button>
+          <button class="btn btn-sm btn-primary" id="btnScanAll">Scan All</button>
+          <button class="btn btn-sm" id="btnAuditRefresh">Audit</button>
+          <button class="btn btn-sm btn-err-soft" id="btnClearSurvey">Clear</button>
+        </div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="k">Unique Wi-Fi</div><div class="v" id="rfWifiCnt">0</div></div>
+        <div class="kpi"><div class="k">Unique BLE</div><div class="v" id="rfBleCnt">0</div></div>
+        <div class="kpi"><div class="k">Open / WEP</div><div class="v" id="rfOpenCnt">0</div></div>
+        <div class="kpi"><div class="k">WPS Flagged</div><div class="v" id="rfWpsCnt">0</div></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <div class="seg-pills" id="rfFilterBar">
+          <button class="active" data-rf="all">All</button>
+          <button data-rf="WIFI">Wi-Fi</button>
+          <button data-rf="BLE">BLE</button>
+        </div>
+        <input class="input" id="rfSearchIn" type="text" placeholder="Filter by SSID, device name, or MAC..." style="max-width:290px;min-height:34px;font-size:12px">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Type</th><th>SSID / Name</th><th>MAC</th><th>RSSI</th><th>Ch / Auth</th><th>Source</th></tr></thead>
+          <tbody id="rfTableBody"><tr><td colspan="6" class="meta">No RF sightings yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-eq">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Board NVS Wi-Fi</div>
+            <h2 class="card-title">Provision ESP32-S3 Standalone Wi-Fi</h2>
+          </div>
+          <span class="meta" id="wifiBoardStatus">USB ONLY</span>
+        </div>
+        <div class="grid-eq" style="gap:8px">
+          <input class="input" id="wifiSsidIn" type="text" placeholder="Wi-Fi SSID">
+          <input class="input" id="wifiPassIn" type="password" placeholder="Wi-Fi Password">
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm btn-primary" id="btnWifiSave">Save &amp; Connect</button>
+          <button class="btn btn-sm btn-err-soft" id="btnWifiClear">Forget Wi-Fi</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Passive Security Posture</div>
+            <h2 class="card-title">Host Wardrive &amp; Audit Report</h2>
+          </div>
+          <span class="meta" id="wdHostBadge">Kismet: --</span>
+        </div>
+        <div class="pre-box" id="auditMdBox" style="max-height:175px">Click Audit to generate passive report.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: PHONE ACCESS & SERIAL LOGS ==================== -->
+  <section class="view" id="tab-phone">
+    <div class="grid-eq">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Remote Phone Connection</div>
+            <h2 class="card-title">Open On Your Phone (LAN &amp; Tailscale)</h2>
+          </div>
+        </div>
+        <div class="meta">HOME WI-FI (LISTEN-IN + FULL CONTROL)</div>
+        <div class="code-box" id="urlLanBox">Detecting...</div>
+        <div class="meta">TAILSCALE ANYWHERE ON 5G (LISTEN-IN + CONTROL)</div>
+        <div class="code-box" id="urlTsBox">Detecting...</div>
+        <div class="meta">HTTPS (UNLOCKS PHONE MIC TWO-WAY INTERCOM)</div>
+        <div class="code-box" id="urlHttpsBox">Detecting...</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn btn-sm" id="btnCopyLan">Copy LAN URL</button>
+          <button class="btn btn-sm btn-accent-soft" id="btnCopyTs">Copy Tailscale URL</button>
+          <button class="btn btn-sm" id="btnCopyHttps">Copy HTTPS URL</button>
+        </div>
+        <div class="qr-wrap">
+          <div class="seg-pills" id="qrTargetBar">
+            <button class="active" data-qr="lan">QR: Home Wi-Fi</button>
+            <button data-qr="tailscale">QR: Tailscale 5G</button>
+            <button data-qr="https">QR: HTTPS Mic</button>
+          </div>
+          <div class="qr-frame">
+            <img id="qrSvgImg" src="/api/qr.svg?target=lan" alt="Scannable QR code to open ZOTH LATTICE web console on your phone">
+          </div>
+          <div class="meta" id="qrCaption">Scan with phone camera to open immediately</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Companion Host Telemetry</div>
+            <h2 class="card-title">Linux Server &amp; ESP32-S3 Serial Feed</h2>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-toggle active" id="btnFilterFb">Hide FB Frames</button>
+            <button class="btn btn-sm" id="btnCopyLogs">Copy</button>
+          </div>
+        </div>
+        <div class="meta" id="hostStatMeta">--</div>
+        <div class="pre-box" id="serialLogBox" style="max-height:320px">Connecting to /dev/ttyUSB0...</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="deck-footer">
+    <div>Engineered by <a href="https://nullai.tech" target="_blank" rel="noopener noreferrer">Neal Frazier Tech</a> (<a href="https://github.com/1nc0gn30" target="_blank" rel="noopener noreferrer">@1nc0gn30</a>) • NullAI Platform</div>
+    <div class="footer-support">
+      <a class="btn btn-sm" href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer">☕ Buy Us a Coffee</a>
+      <button class="btn btn-sm" type="button" id="btnCopySolTip">◎ SOL Tip</button>
+    </div>
+  </footer>
+</main>
+
+<nav class="mob-nav" id="mobNav" aria-label="Main navigation">
+  <button class="active" data-tab="live">
+    <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+    <span>Live</span>
+  </button>
+  <button data-tab="ai">
+    <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>AI</span>
+  </button>
+  <button data-tab="visuals">
+    <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    <span>Visuals</span>
+  </button>
+  <button data-tab="rf">
+    <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+    <span>RF</span>
+  </button>
+  <button data-tab="phone">
+    <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+    <span>Phone</span>
+  </button>
+</nav>
+
+<audio id="fallbackAudio" playsinline style="display:none"></audio>
+<div class="modal-bg" id="tftModal" role="dialog" aria-label="Expanded TFT Display">
+  <img class="modal-img" id="tftModalImg" alt="Expanded live 320x240 TFT display from LAFVIN ESP32-S3">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-sm" data-rbtn="up">▲ UP</button>
+    <button class="btn btn-sm" data-rbtn="down">▼ DN</button>
+    <button class="btn btn-sm btn-accent-soft" data-rbtn="select">◆ SEL</button>
+    <button class="btn btn-sm" data-rbtn="menu">MENU</button>
+    <button class="btn btn-sm" data-rbtn="back">BACK</button>
+    <button class="btn btn-sm btn-err-soft" id="btnCloseModal">Close</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(()=>{
+'use strict';
+
+const FIELDS=['sigil','radar','torus4d','merkaba','liquidChrome','datamosh','cyberBust','audioReactive','1nc0gn30','nousresearch','ghostbyte','zoth'];
+const RAMPS=['ascii','braille','atkinson','floyd','bayer4','bayer8','blocks','katakana','newsprint','hex','1nc0gn30','nousresearch'];
+const TUBES=['gold','amber','emerald','cyan','crimson','neon'];
+const TUBE_HEX={gold:'#D4AF37',amber:'#F59E0B',emerald:'#34D399',cyan:'#38BDF8',crimson:'#F43F5E',neon:'#C084FC'};
+const SFX=['boot','blip','chirp','listen','think','done','coin','persona','alarm','error','sweep'];
+const MODE_NAMES=['IDLE','LISTENING','THINKING','SPEAKING','SCANNING'];
+const SOL_ADDR='GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK';
+
+const $=id=>document.getElementById(id);
+function escHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+const state={
+  tab:'live',
+  theme:localStorage.getItem('zoth_lattice_theme')||'dark',
+  snap:null,
+  mirrorOn:true,
+  hdMirror:true,
+  stealthOn:false,
+  listening:false,
+  silentMonitor:false,
+  liveCaptions:false,
+  voiceDsp:true,
+  feedFilter:'all',
+  exportDest:'both',
+  rfKind:'all',
+  rfQuery:'',
+  rfRows:[],
+  hideFbLogs:true,
+  listenAbort:null,
+  reconnectTimer:null,
+  wakeLock:null,
+  audioCtx:null,
+  hpfNode:null,
+  compNode:null,
+  gainNode:null,
+  analyser:null,
+  peakHold:new Float32Array(24),
+  nextPlayAt:0,
+  phoneGain:1.5,
+  intercomRec:null,
+  netInfo:{lan:'',tailscale:'',http_port:8000,https_port:8444},
+  simPhase:0,
+  touchedSliders:{vol:0,mic:0,vad:0,bright:0}
+};
+
+function applyTheme(mode){
+  state.theme=mode==='light'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',state.theme);
+  localStorage.setItem('zoth_lattice_theme',state.theme);
+  const meta=$('metaThemeColor');
+  if(meta)meta.setAttribute('content',state.theme==='light'?'#FAF8F3':'#08090D');
+}
+applyTheme(state.theme);
+$('btnThemeToggle').onclick=()=>{
+  applyTheme(state.theme==='dark'?'light':'dark');
+  toast(state.theme==='light'?'Editorial Ivory Light':'Obsidian Dark');
+};
+
+function toast(msg){
+  const t=$('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toast._tid);
+  toast._tid=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+async function api(path,body){
+  const opts=body!==undefined?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{};
+  const r=await fetch(path,opts);
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return await r.json();
+}
+
+function setTab(t){
+  state.tab=t;
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='tab-'+t));
+  document.querySelectorAll('#deskNav button,#mobNav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  if(t==='visuals'){
+    const vp=$('visPreviewImg');
+    if(vp)vp.src='/api/screen.png?t='+Date.now();
+  }
+  if(t==='rf')refreshSurvey();
+  if(t==='phone')refreshNetwork();
+}
+document.querySelectorAll('#deskNav button,#mobNav button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+$('vuBars').innerHTML=Array.from({length:24},()=>'<div class="vu-seg"></div>').join('');
+$('sfxGrid').innerHTML=SFX.map(s=>`<button class="chip" data-sfx="${s}">${s}</button>`).join('');
+$('fieldGrid').innerHTML=FIELDS.map(f=>`<button class="chip" data-field="${f}">${f}</button>`).join('');
+$('rampGrid').innerHTML=RAMPS.map(r=>`<button class="chip" data-ramp="${r}">${r}</button>`).join('');
+$('tubeGrid').innerHTML=TUBES.map(t=>`<button class="chip" data-tube="${t}"><span class="tube-swatch" style="background:${TUBE_HEX[t]};color:${TUBE_HEX[t]}"></span>${t}</button>`).join('');
+
+// ==================== LIVE LISTEN-IN ENGINE (16 kHz WebAudio + DSP) ====================
+async function setWakeLock(on){
+  try{
+    if(on && navigator.wakeLock && !state.wakeLock){
+      state.wakeLock=await navigator.wakeLock.request('screen');
+      state.wakeLock.addEventListener('release',()=>{state.wakeLock=null;});
+    }else if(!on && state.wakeLock){
+      await state.wakeLock.release();
+      state.wakeLock=null;
+    }
+  }catch(_){}
+}
+
+function wireAudioChain(){
+  if(!state.audioCtx)return;
+  if(!state.hpfNode){
+    state.hpfNode=state.audioCtx.createBiquadFilter();
+    state.hpfNode.type='highpass';
+    state.hpfNode.frequency.value=110;
+    state.hpfNode.Q.value=0.7;
+    state.compNode=state.audioCtx.createDynamicsCompressor();
+    state.compNode.threshold.value=-20;
+    state.compNode.knee.value=18;
+    state.compNode.ratio.value=4;
+    state.compNode.attack.value=0.005;
+    state.compNode.release.value=0.14;
+    state.gainNode=state.audioCtx.createGain();
+    state.analyser=state.audioCtx.createAnalyser();
+    state.analyser.fftSize=256;
+    state.analyser.smoothingTimeConstant=0.72;
+    state.hpfNode.connect(state.compNode);
+    state.compNode.connect(state.gainNode);
+    state.gainNode.connect(state.analyser);
+    state.analyser.connect(state.audioCtx.destination);
+  }
+  state.hpfNode.frequency.value=state.voiceDsp?110:10;
+  state.compNode.ratio.value=state.voiceDsp?4:1;
+  state.gainNode.gain.value=state.phoneGain;
+}
+
+function stopListenIn(){
+  state.listening=false;
+  clearTimeout(state.reconnectTimer);
+  if(state.listenAbort){try{state.listenAbort.abort();}catch(_){} state.listenAbort=null;}
+  const fb=$('fallbackAudio');
+  try{fb.pause();fb.removeAttribute('src');fb.load();}catch(_){}
+  setWakeLock(false);
+  updateListenButtons();
+}
+
+async function pumpPcmStream(){
+  const ctrl=new AbortController();
+  state.listenAbort=ctrl;
+  const resp=await fetch('/api/audio/pcm?t='+Date.now(),{signal:ctrl.signal});
+  if(!resp.ok||!resp.body)throw new Error('Stream unavailable');
+
+  const reader=resp.body.getReader();
+  let carry=new Uint8Array(0);
+  while(state.listening){
+    const {value,done}=await reader.read();
+    if(done)break;
+    if(!value||!value.length)continue;
+
+    let buf;
+    if(carry.length){
+      buf=new Uint8Array(carry.length+value.length);
+      buf.set(carry,0);buf.set(value,carry.length);
+    }else buf=value;
+
+    const usable=buf.length-(buf.length%2);
+    carry=buf.slice(usable);
+    if(usable<2)continue;
+
+    const samples=usable/2;
+    const view=new DataView(buf.buffer,buf.byteOffset,usable);
+    const ab=state.audioCtx.createBuffer(1,samples,16000);
+    const ch=ab.getChannelData(0);
+    for(let i=0;i<samples;i++)ch[i]=view.getInt16(i*2,true)/32768.0;
+
+    const now=state.audioCtx.currentTime;
+    if(state.nextPlayAt<now+0.02 || state.nextPlayAt>now+0.45){
+      state.nextPlayAt=now+0.05;
+    }
+    const src=state.audioCtx.createBufferSource();
+    src.buffer=ab;
+    src.connect(state.hpfNode);
+    src.start(state.nextPlayAt);
+    state.nextPlayAt+=ab.duration;
+  }
+}
+
+async function startListenIn(){
+  if(state.listening){stopListenIn();return;}
+  state.listening=true;
+  updateListenButtons();
+  setWakeLock(true);
+  if('mediaSession' in navigator){
+    try{
+      navigator.mediaSession.metadata=new MediaMetadata({title:'ZOTH LATTICE Live Listen-In',artist:'LAFVIN ESP32-S3 ES7210 (16 kHz)'});
+      navigator.mediaSession.setActionHandler('pause',stopListenIn);
+      navigator.mediaSession.setActionHandler('stop',stopListenIn);
+    }catch(_){}
+  }
+  toast('Connecting live 16 kHz ES7210 audio...');
+
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)throw new Error('No WebAudio');
+    if(!state.audioCtx)state.audioCtx=new AC();
+    if(state.audioCtx.state==='suspended')await state.audioCtx.resume();
+    wireAudioChain();
+    state.nextPlayAt=state.audioCtx.currentTime+0.06;
+
+    while(state.listening){
+      try{
+        await pumpPcmStream();
+      }catch(err){
+        if(!state.listening || err.name==='AbortError')break;
+        toast('Audio stream dropped — reconnecting...');
+        await new Promise(r=>{state.reconnectTimer=setTimeout(r,1500);});
+        continue;
+      }
+      if(state.listening){
+        await new Promise(r=>{state.reconnectTimer=setTimeout(r,1200);});
+      }
+    }
+  }catch(e){
+    if(state.listening && e.name!=='AbortError'){
+      try{
+        const fb=$('fallbackAudio');
+        fb.src='/api/audio/live.wav?t='+Date.now();
+        await fb.play();
+        toast('Live audio active (WAV stream)');
+        return;
+      }catch(_){
+        toast('Listen-In stopped: '+(e.message||'tap again'));
+        stopListenIn();
+      }
+    }
+  }
+}
+
+function updateListenButtons(){
+  const on=state.listening;
+  $('btnListenMain').classList.toggle('active',on);
+  $('listenMainLabel').textContent=on?'STOP LIVE LISTEN-IN (STREAMING)':'START LIVE LISTEN-IN (16 KHZ)';
+  $('topListenBtn').classList.toggle('listening',on);
+  $('topListenDot').className='dot '+(on?'live':'');
+  $('topListenTxt').textContent=on?'LIVE AUDIO':'LISTEN IN';
+}
+
+$('btnListenMain').onclick=startListenIn;
+$('topListenBtn').onclick=startListenIn;
+$('phoneGain').oninput=e=>{
+  state.phoneGain=parseFloat(e.target.value);
+  $('phoneGainVal').textContent=state.phoneGain.toFixed(1)+'×';
+  if(state.gainNode)state.gainNode.gain.value=state.phoneGain;
+};
+$('btnVoiceDsp').onclick=()=>{
+  state.voiceDsp=!state.voiceDsp;
+  $('btnVoiceDsp').textContent=state.voiceDsp?'DSP: ON':'DSP: OFF';
+  $('btnVoiceDsp').classList.toggle('active',state.voiceDsp);
+  wireAudioChain();
+  toast(state.voiceDsp?'Voice Clarity DSP ON (110 Hz HPF + Comp)':'Voice Clarity DSP bypassed');
+};
+$('liveVolSlider').oninput=e=>{
+  state.touchedSliders.vol=Date.now();
+  $('liveVolVal').textContent=e.target.value+'%';
+  $('rngVol').value=e.target.value;
+  $('volVal').textContent=e.target.value+'%';
+};
+$('liveVolSlider').onchange=e=>api('/api/board/control',{vol:Number(e.target.value)});
+$('btnMuteSpkr').onclick=()=>{
+  const nextMuted=!(state.snap?.board?.muted);
+  api('/api/board/control',{mute:nextMuted}).then(()=>{toast(nextMuted?'LAFVIN speaker muted':'LAFVIN speaker unmuted');pollCompanion();});
+};
+$('btnSilentListen').onclick=async()=>{
+  state.silentMonitor=!state.silentMonitor;
+  $('btnSilentListen').textContent=state.silentMonitor?'Silent Monitor: ON':'Silent Monitor: OFF';
+  $('btnSilentListen').classList.toggle('active',state.silentMonitor);
+  try{await api('/api/audio/monitor',{passive:state.silentMonitor});toast(state.silentMonitor?'Silent Listen-In (AI VAD muted)':'AI Hands-Free active');}
+  catch(_){}
+};
+$('btnLiveCaptions').onclick=async()=>{
+  const next=!state.liveCaptions;
+  try{
+    const r=await api('/api/audio/captions',{enabled:next});
+    state.liveCaptions=!!r.enabled;
+    $('btnLiveCaptions').textContent=state.liveCaptions?'Live Captions: ON':'Live Captions: OFF';
+    $('btnLiveCaptions').classList.toggle('active',state.liveCaptions);
+    toast(state.liveCaptions?'Live Whisper Captions ON':'Live Captions OFF');
+    pollCompanion();
+  }catch(_){toast('Captions toggle failed');}
+};
+$('btnBookmarkClip').onclick=async()=>{
+  try{
+    const r=await api('/api/audio/bookmark',{label:'Manual Bookmark',seconds:15});
+    toast(r.ok?`Saved ${r.bookmark.duration_s}s clip (#${r.bookmark.id})`:'No audio buffered yet');
+    state.feedFilter='clips';
+    document.querySelectorAll('#feedFilterBar button').forEach(b=>b.classList.toggle('active',b.dataset.feed==='clips'));
+    pollCompanion();
+  }catch(_){toast('Bookmark failed');}
+};
+
+// ==================== TWO-WAY PHONE MIC INTERCOM & VOICE AI ASK ====================
+function pcmFloatToUlawB64(float32,srcRate){
+  const ratio=srcRate/16000;
+  const outLen=Math.floor(float32.length/ratio);
+  const out=new Uint8Array(outLen);
+  for(let i=0;i<outLen;i++){
+    const idx=Math.min(float32.length-1,Math.floor(i*ratio));
+    let s=Math.max(-32768,Math.min(32767,Math.round(float32[idx]*32767)));
+    const sign=(s<0)?0x80:0;
+    if(s<0)s=-s;
+    if(s>32635)s=32635;
+    s+=0x84;
+    let exp=7;
+    for(let mask=0x4000;(s&mask)===0&&exp>0;exp--,mask>>=1){}
+    const mant=(s>>(exp+3))&0x0F;
+    out[i]=(~(sign|(exp<<4)|mant))&0xFF;
+  }
+  let bin='';
+  for(let i=0;i<out.length;i+=4096)bin+=String.fromCharCode(...out.subarray(i,i+4096));
+  return btoa(bin);
+}
+
+async function beginPhoneCapture(mode){
+  const hp=state.netInfo.https_port||8444;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    $('httpsMicHint').style.display='flex';
+    toast(`Phone mic requires HTTPS (:${hp})`);
+    return;
+  }
+  if(state.intercomRec)return;
+  const wasListening=state.listening;
+  if(wasListening && state.gainNode)state.gainNode.gain.value=0.05;
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    const AC=window.AudioContext||window.webkitAudioContext;
+    const ctx=new AC();
+    const src=ctx.createMediaStreamSource(stream);
+    const proc=ctx.createScriptProcessor(4096,1,1);
+    const chunks=[];
+    proc.onaudioprocess=e=>chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    src.connect(proc);proc.connect(ctx.destination);
+    state.intercomRec={stream,ctx,src,proc,chunks,mode,wasListening};
+    $(mode==='intercom'?'btnIntercomHold':'btnVoiceAskHold').classList.add('active');
+    toast(mode==='intercom'?'Speaking to device — release to send':'Recording AI voice prompt...');
+  }catch(e){
+    if(wasListening && state.gainNode)state.gainNode.gain.value=state.phoneGain;
+    $('httpsMicHint').style.display='flex';
+    toast('Mic blocked: '+(e.message||`open HTTPS :${hp}`));
+  }
+}
+
+async function endPhoneCapture(){
+  const rec=state.intercomRec;
+  if(!rec)return;
+  state.intercomRec=null;
+  $('btnIntercomHold').classList.remove('active');
+  $('btnVoiceAskHold').classList.remove('active');
+  try{rec.proc.disconnect();rec.src.disconnect();rec.stream.getTracks().forEach(t=>t.stop());}catch(_){}
+  const sr=rec.ctx.sampleRate||48000;
+  try{await rec.ctx.close();}catch(_){}
+  if(rec.wasListening && state.gainNode)state.gainNode.gain.value=state.phoneGain;
+
+  const total=rec.chunks.reduce((a,b)=>a+b.length,0);
+  if(total<sr*0.2){toast('Hold longer to speak');return;}
+  const merged=new Float32Array(total);
+  let off=0;for(const c of rec.chunks){merged.set(c,off);off+=c.length;}
+  const b64=pcmFloatToUlawB64(merged,sr);
+  try{
+    if(rec.mode==='intercom'){
+      toast('Streaming voice to LAFVIN speaker...');
+      const r=await api('/api/audio/intercom',{ulaw_b64:b64,sr:16000});
+      toast(r.ok?`Played ${r.duration_s}s on speaker`:(r.error||'Intercom failed'));
+    }else{
+      toast('Transcribing & asking Zoth AI...');
+      const r=await api('/api/voice/browser',{ulaw_b64:b64,sr:16000,speak:true});
+      toast(r.transcript?`Heard: "${r.transcript.slice(0,40)}"`:(r.error||'No speech'));
+      pollCompanion();
+    }
+  }catch(_){toast('Audio send failed');}
+}
+
+function bindHoldBtn(id,mode){
+  const el=$(id);
+  el.addEventListener('pointerdown',e=>{e.preventDefault();beginPhoneCapture(mode);});
+  el.addEventListener('pointerup',endPhoneCapture);
+  el.addEventListener('pointercancel',endPhoneCapture);
+  el.addEventListener('pointerleave',()=>{if(state.intercomRec)endPhoneCapture();});
+}
+bindHoldBtn('btnIntercomHold','intercom');
+bindHoldBtn('btnVoiceAskHold','ai');
+
+// ==================== LIVE TFT MIRROR + STUDIO OSCILLOSCOPE ====================
+function syncMirrorStream(){
+  const img=$('tftLiveImg');
+  if(state.mirrorOn && state.snap?.connected){
+    if(!img.dataset.live){
+      img.dataset.live='boot';
+      const startMjpeg=()=>{
+        if(!state.mirrorOn || img.dataset.live==='mjpg')return;
+        img.dataset.live='mjpg';
+        img.onload=()=>{img.classList.add('ready');$('screenBadge').textContent='HD 320×240';};
+        img.onerror=()=>{
+          img.dataset.live='png';
+          img.src='/api/screen.png?t='+Date.now();
+        };
+        img.src='/api/screen.mjpg?t='+Date.now();
+      };
+      // Instant PNG first-frame bootstrap (~20ms) so hardware display never stalls on SIM
+      img.onload=()=>{
+        img.classList.add('ready');
+        $('screenBadge').textContent='HD 320×240';
+        setTimeout(startMjpeg,120);
+      };
+      img.onerror=()=>startMjpeg();
+      img.src='/api/screen.png?t='+Date.now();
+    }
+  }else{
+    if(img.dataset.live){
+      img.dataset.live='';
+      img.src='';
+      img.classList.remove('ready');
+    }
+    $('screenBadge').textContent='SIM';
+  }
+}
+
+$('btnMirrorToggle').onclick=()=>{
+  state.mirrorOn=!state.mirrorOn;
+  $('btnMirrorToggle').textContent=state.mirrorOn?'Live':'Off';
+  $('btnMirrorToggle').classList.toggle('active',state.mirrorOn);
+  syncMirrorStream();
+};
+$('btnHdToggle').onclick=()=>{
+  const next=!(state.snap?.board?.hd ?? state.hdMirror);
+  state.hdMirror=next;
+  api('/api/board/control',{hd:next}).then(()=>{toast(next?'HD 320×240 Mirror ON':'Fast 160×120 Mirror ON');pollCompanion();});
+};
+$('btnStealthToggle').onclick=()=>{
+  const next=!(state.snap?.board?.stealth);
+  state.stealthOn=next;
+  api('/api/board/control',{stealth:next}).then(()=>{toast(next?'Stealth Blackout ON':'Physical TFT restored');pollCompanion();});
+};
+$('btnSnapNow').onclick=async()=>{
+  try{
+    await api('/api/board/control',{snap:1});
+    const img=$('tftLiveImg');
+    img.dataset.live='';
+    img.src='/api/screen.png?t='+Date.now();
+    img.classList.add('ready');
+    $('screenBadge').textContent='HD SNAP';
+    toast('Captured 320×240 TFT frame');
+  }catch(_){toast('Snap failed');}
+};
+$('btnExpandTft').onclick=()=>{
+  $('tftModal').classList.add('open');
+  $('tftModalImg').src='/api/screen.mjpg?m=1&t='+Date.now();
+};
+$('btnCloseModal').onclick=()=>{
+  $('tftModal').classList.remove('open');
+  $('tftModalImg').src='';
+};
+$('tftModal').onclick=e=>{if(e.target===$('tftModal'))$('btnCloseModal').click();};
+$('tftScreenBox').onclick=e=>{
+  const r=$('tftScreenBox').getBoundingClientRect();
+  const nx=(e.clientX-r.left)/r.width, ny=(e.clientY-r.top)/r.height;
+  let btn='select';
+  if(ny<0.28)btn='up';
+  else if(ny>0.72)btn='down';
+  else if(nx<0.22)btn='back';
+  api('/api/board/button',{btn}).then(()=>{toast('Screen tap: '+btn.toUpperCase());pollCompanion();}).catch(()=>{});
+};
+$('quickMenuStrip').onclick=e=>{
+  const b=e.target.closest('[data-mjump]');if(!b)return;
+  api('/api/board/menu',{menu:b.dataset.mjump}).then(()=>{toast('Menu: '+b.textContent);pollCompanion();}).catch(()=>{});
+};
+$('hudModeBar').onclick=e=>{
+  const b=e.target.closest('[data-hud]');if(!b)return;
+  fetch('/api/hud/'+encodeURIComponent(b.dataset.hud)).then(()=>{toast('HUD Mode: '+b.textContent);pollCompanion();}).catch(()=>toast('HUD switch failed'));
+};
+function applyBrightness(val){
+  const v=Math.max(0,Math.min(100,Number(val)||0));
+  state.touchedSliders.bright=Date.now();
+  $('tftBrightSlider').value=v;
+  $('tftBrightVal').textContent=v+'%';
+  $('brightPresets').querySelectorAll('button').forEach(x=>x.classList.toggle('active',Number(x.dataset.bright)===v));
+  api('/api/board/control',{bright:v}).then(()=>toast(v===0?'TFT dimmed to 0% (blackout)':`TFT Brightness: ${v}%`)).catch(()=>{});
+}
+$('tftBrightSlider').oninput=e=>{state.touchedSliders.bright=Date.now();$('tftBrightVal').textContent=e.target.value+'%';};
+$('tftBrightSlider').onchange=e=>applyBrightness(e.target.value);
+$('brightPresets').onclick=e=>{
+  const b=e.target.closest('[data-bright]');if(!b)return;
+  applyBrightness(b.dataset.bright);
+};
+$('exportDestBar').onclick=e=>{
+  const b=e.target.closest('[data-dest]');if(!b)return;
+  state.exportDest=b.dataset.dest;
+  $('exportDestBar').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));
+};
+async function triggerExport(kind,opts={}){
+  const dest=state.exportDest||'both';
+  toast(`Exporting ${kind} → ${dest}...`);
+  try{
+    const r=await api('/api/exports',{kind,dest,...opts});
+    if(r.ok && r.job){
+      const where=r.job.passport_ok?'Archive Drive':'Local';
+      const remoteLbl=(r.storage&&r.storage.rclone_remote)||'cloud';
+      const gd=r.job.gdrive_state==='uploading'?` + syncing ${remoteLbl}`:'';
+      toast(`Saved ${r.job.files.length} files to ${where}${gd}`);
+      pollCompanion();
+    }else{
+      toast(r.error||'Export failed');
+    }
+  }catch(err){toast('Export failed: '+(err.message||'check connection'));}
+}
+$('btnExpSnap').onclick=()=>triggerExport('snapshot',{label:'tft_snap'});
+$('btnExpDvr').onclick=()=>triggerExport('dvr',{seconds:30,label:'live_30s'});
+$('btnExpBundle').onclick=()=>triggerExport('bundle',{seconds:30,label:'session'});
+$('profileBar').onclick=async e=>{
+  const b=e.target.closest('[data-profile]');if(!b)return;
+  $('profileBar').querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c===b));
+  try{
+    const r=await api('/api/board/profile',{profile:b.dataset.profile});
+    toast('Profile: '+(r.label||b.textContent));
+    pollCompanion();
+  }catch(_){toast('Profile apply failed');}
+};
+$('btnRecalFloor').onclick=()=>api('/api/board/control',{recal:true}).then(()=>{toast('Recalibrating noise floor...');pollCompanion();});
+$('toneTestGrid').onclick=e=>{
+  const b=e.target.closest('[data-tone]');if(!b)return;
+  if(b.dataset.tone==='sweep'){
+    api('/api/board/control',{sfx:'sweep'}).then(()=>toast('Playing acoustic sweep'));
+  }else{
+    api('/api/board/control',{tone_hz:Number(b.dataset.tone),tone_ms:240}).then(()=>toast('Tone: '+b.dataset.tone+' Hz'));
+  }
+};
+$('quickPhrases').onclick=e=>{
+  const b=e.target.closest('[data-say-quick]');if(!b)return;
+  toast('Speaking: '+b.dataset.sayQuick);
+  api('/api/speak',{text:b.dataset.sayQuick}).catch(()=>toast('Speak failed'));
+};
+$('feedFilterBar').onclick=e=>{
+  const b=e.target.closest('[data-feed]');if(!b)return;
+  state.feedFilter=b.dataset.feed;
+  $('feedFilterBar').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));
+  if(state.snap)renderLiveFeed(state.snap);
+};
+$('qrTargetBar').onclick=e=>{
+  const b=e.target.closest('[data-qr]');if(!b)return;
+  $('qrTargetBar').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));
+  $('qrSvgImg').src='/api/qr.svg?target='+encodeURIComponent(b.dataset.qr)+'&t='+Date.now();
+  $('qrCaption').textContent='Scanning opens '+b.textContent.replace('QR: ','');
+};
+
+document.addEventListener('keydown',e=>{
+  if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+  if(e.key==='m'||e.key==='M'){startListenIn();}
+  else if(e.key==='t'||e.key==='T'){$('btnThemeToggle').click();}
+  else if(e.key==='f'||e.key==='F'){
+    if($('tftModal').classList.contains('open'))$('btnCloseModal').click();
+    else $('btnExpandTft').click();
+  }
+  else if(e.key==='h'||e.key==='H'){
+    const order=['lattice','scope','cockpit','clock'];
+    const cur=state.snap?.board?.hud||'lattice';
+    const nxt=order[(order.indexOf(cur)+1)%order.length];
+    fetch('/api/hud/'+nxt).then(()=>{toast('HUD: '+nxt.toUpperCase());pollCompanion();}).catch(()=>{});
+  }
+  else if(e.key==='1'||e.key==='2'||e.key==='3'||e.key==='4'){
+    const order=['lattice','scope','cockpit','clock'];
+    const target=order[Number(e.key)-1];
+    fetch('/api/hud/'+target).then(()=>{toast('HUD: '+target.toUpperCase());pollCompanion();}).catch(()=>{});
+  }
+  else if(e.key==='ArrowUp'){api('/api/board/button',{btn:'up'}).catch(()=>{});}
+  else if(e.key==='ArrowDown'){api('/api/board/button',{btn:'down'}).catch(()=>{});}
+  else if(e.key==='Enter' && state.tab==='live'){api('/api/board/button',{btn:'select'}).catch(()=>{});}
+  else if(e.key==='Escape'){if($('tftModal').classList.contains('open'))$('btnCloseModal').click();else api('/api/board/button',{btn:'back'}).catch(()=>{});}
+});
+
+function drawSimTftAndScope(){
+  const sc=$('tftSimCanvas');
+  if(sc && !$('tftLiveImg').classList.contains('ready')){
+    const ctx=sc.getContext('2d');
+    const b=state.snap?.board||{};
+    const lv=state.snap?.level||{};
+    const col=TUBE_HEX[b.tube]||'#D4AF37';
+    state.simPhase+=0.045;
+    ctx.fillStyle='#040508';ctx.fillRect(0,0,320,240);
+    ctx.fillStyle=col;ctx.font='bold 11px JetBrains Mono,monospace';
+    ctx.fillText('ZOTH LATTICE v4.0',10,17);
+    ctx.fillStyle='#94A3B8';
+    ctx.fillText((b.chip||'ESP32-S3 USB').slice(0,16),204,17);
+    ctx.strokeStyle='rgba(255,255,255,0.12)';
+    ctx.beginPath();ctx.moveTo(0,25);ctx.lineTo(320,25);ctx.moveTo(0,198);ctx.lineTo(320,198);ctx.stroke();
+
+    const energy=0.35+(lv.level||0)*1.3;
+    ctx.strokeStyle=col;ctx.globalAlpha=0.72;
+    for(let i=0;i<6;i++){
+      const r=16+i*12+Math.sin(state.simPhase+i*0.7)*5*energy;
+      ctx.beginPath();ctx.ellipse(160,111,r*1.35,r*0.74,state.simPhase*0.35+i*0.28,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#E2E8F0';ctx.font='600 10px JetBrains Mono,monospace';
+    ctx.fillText(`${b.field||'sigil'} · ${b.ramp||'braille'} · ${MODE_NAMES[b.mode||0]||'IDLE'}`,10,214);
+    ctx.fillStyle=col;
+    ctx.fillText((b.caption||'Standby — tap Live Listen-In or Hold PTT').slice(0,46),10,231);
+  }
+
+  // Studio 60fps Oscilloscope + 24-Band Peak-Hold FFT Analyzer
+  const cv=$('liveScope');
+  if(cv && cv.offsetWidth){
+    const dpr=window.devicePixelRatio||1,w=cv.offsetWidth,h=cv.offsetHeight;
+    if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr;}
+    const ctx=cv.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle='#07090F';ctx.fillRect(0,0,w,h);
+
+    // Subtle acoustic reference graticule (-6 / -18 / -36 dB)
+    ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;
+    [0.25,0.5,0.75].forEach(frac=>{
+      const y=Math.round(h*frac)+0.5;
+      ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
+    });
+    ctx.fillStyle='rgba(148,163,184,0.45)';ctx.font='500 9px JetBrains Mono,monospace';
+    ctx.fillText('-6dB',w-30,h*0.25-3);
+    ctx.fillText('-18dB',w-34,h*0.50-3);
+    ctx.fillText('-36dB',w-34,h*0.75-3);
+
+    if(state.listening && state.analyser){
+      const rawBins=new Uint8Array(state.analyser.frequencyBinCount);
+      state.analyser.getByteFrequencyData(rawBins);
+      const nBars=24;
+      const bw=(w-16)/nBars;
+      const step=Math.max(1,Math.floor(rawBins.length/nBars));
+      for(let i=0;i<nBars;i++){
+        let sum=0;
+        for(let j=0;j<step;j++)sum+=rawBins[Math.min(rawBins.length-1,i*step+j)];
+        const norm=(sum/step)/255;
+        state.peakHold[i]=Math.max(norm,state.peakHold[i]-0.014);
+        const bh=Math.max(2,norm*(h-28));
+        const x=8+i*bw+2;
+        const barW=Math.max(4,bw-4);
+        const grad=ctx.createLinearGradient(0,h-bh,0,h);
+        grad.addColorStop(0,norm>0.78?'#F43F5E':norm>0.48?'#D4AF37':'#34D399');
+        grad.addColorStop(1,'rgba(52,211,153,0.16)');
+        ctx.fillStyle=grad;
+        ctx.fillRect(x,h-bh-4,barW,bh);
+        const py=h-Math.max(2,state.peakHold[i]*(h-28))-6;
+        ctx.fillStyle='#F5E6AB';
+        ctx.fillRect(x,py,barW,2);
+      }
+      const wave=new Uint8Array(state.analyser.fftSize);
+      state.analyser.getByteTimeDomainData(wave);
+      ctx.strokeStyle='#D4AF37';ctx.lineWidth=1.8;ctx.beginPath();
+      for(let i=0;i<wave.length;i++){
+        const x=(i/(wave.length-1))*w;
+        const y=22+((wave[i]/255)*(h-30));
+        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    }else{
+      const hist=state.snap?.level_history||[];
+      const flr=Math.min(0.6,(state.snap?.level?.floor||0.008)*8);
+      const flrY=h-flr*(h-30)-10;
+      ctx.setLineDash([4,4]);
+      ctx.strokeStyle='rgba(212,175,55,0.35)';
+      ctx.beginPath();ctx.moveTo(0,flrY);ctx.lineTo(w,flrY);ctx.stroke();
+      ctx.setLineDash([]);
+
+      if(hist.length>1){
+        const grad=ctx.createLinearGradient(0,20,0,h);
+        grad.addColorStop(0,'rgba(212,175,55,0.28)');
+        grad.addColorStop(1,'rgba(212,175,55,0.01)');
+        ctx.beginPath();
+        hist.forEach((pt,i)=>{
+          const x=(i/(hist.length-1))*w;
+          const y=h-Math.min(1,(pt.level||0))*(h-30)-10;
+          if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        });
+        ctx.strokeStyle='#D4AF37';ctx.lineWidth=2;ctx.stroke();
+        ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
+        ctx.fillStyle=grad;ctx.fill();
+      }
+    }
+  }
+  requestAnimationFrame(drawSimTftAndScope);
+}
+requestAnimationFrame(drawSimTftAndScope);
+
+// ==================== CONTROLS BINDINGS ====================
+document.querySelectorAll('[data-rbtn]').forEach(b=>{
+  b.onclick=async()=>{
+    try{await api('/api/board/button',{btn:b.dataset.rbtn});toast('Board: '+b.dataset.rbtn.toUpperCase());pollCompanion();}
+    catch(_){toast('Command failed');}
+  };
+});
+
+$('sfxGrid').onclick=async e=>{
+  const b=e.target.closest('[data-sfx]');if(!b)return;
+  try{await api('/api/board/control',{sfx:b.dataset.sfx});toast('SFX: '+b.dataset.sfx);}catch(_){}
+};
+function refreshVisPreview(){
+  setTimeout(()=>{
+    const vp=$('visPreviewImg');
+    if(vp && state.tab==='visuals')vp.src='/api/screen.png?t='+Date.now();
+  },420);
+}
+$('fieldGrid').onclick=async e=>{
+  const b=e.target.closest('[data-field]');if(!b)return;
+  try{await fetch('/api/field/'+b.dataset.field);toast('Field: '+b.dataset.field);pollCompanion();refreshVisPreview();}catch(_){}
+};
+$('rampGrid').onclick=async e=>{
+  const b=e.target.closest('[data-ramp]');if(!b)return;
+  try{await fetch('/api/ramp/'+b.dataset.ramp);toast('Ramp: '+b.dataset.ramp);pollCompanion();refreshVisPreview();}catch(_){}
+};
+$('tubeGrid').onclick=async e=>{
+  const b=e.target.closest('[data-tube]');if(!b)return;
+  try{await fetch('/api/tube/'+b.dataset.tube);toast('Tube: '+b.dataset.tube);pollCompanion();refreshVisPreview();}catch(_){}
+};
+$('btnVisLattice').onclick=async()=>{
+  try{await fetch('/api/hud/lattice');toast('Switched to Lattice HUD');pollCompanion();refreshVisPreview();}catch(_){}
+};
+$('btnVisShuffle').onclick=async()=>{
+  const f=FIELDS[Math.floor(Math.random()*FIELDS.length)];
+  const r=RAMPS[Math.floor(Math.random()*RAMPS.length)];
+  const t=TUBES[Math.floor(Math.random()*TUBES.length)];
+  try{
+    await fetch('/api/hud/lattice');
+    await fetch('/api/field/'+f);
+    await fetch('/api/ramp/'+r);
+    await fetch('/api/tube/'+t);
+    toast(`Shuffled: ${f} · ${r} · ${t}`);
+    pollCompanion();
+    refreshVisPreview();
+  }catch(_){}
+};
+async function sendLiveQuickAsk(){
+  const p=$('liveQuickAskInput').value.trim();if(!p)return;
+  $('liveQuickAskInput').value='';
+  toast('Asking Zoth AI...');
+  try{await api('/api/chat',{prompt:p,speak:true});pollCompanion();}catch(_){toast('AI request failed');}
+}
+$('btnLiveQuickAsk').onclick=sendLiveQuickAsk;
+$('liveQuickAskInput').onkeydown=e=>{if(e.key==='Enter')sendLiveQuickAsk();};
+$('btnFilterFb').onclick=()=>{
+  state.hideFbLogs=!state.hideFbLogs;
+  $('btnFilterFb').classList.toggle('active',state.hideFbLogs);
+  $('btnFilterFb').textContent=state.hideFbLogs?'Hide FB Frames':'Show All Raw';
+  if(state.snap)renderCompanion(state.snap);
+};
+$('btnCopyLogs').onclick=()=>copyText($('serialLogBox').textContent,'serial logs');
+$('rfFilterBar').onclick=e=>{
+  const b=e.target.closest('[data-rf]');if(!b)return;
+  state.rfKind=b.dataset.rf;
+  $('rfFilterBar').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));
+  renderRfTable();
+};
+$('rfSearchIn').oninput=e=>{state.rfQuery=e.target.value.trim().toLowerCase();renderRfTable();};
+
+$('btnQuickSpeak').onclick=async()=>{
+  const txt=$('quickSpeakInput').value.trim();if(!txt)return;
+  $('quickSpeakInput').value='';
+  toast('Speaking on LAFVIN...');
+  try{await api('/api/speak',{text:txt});}catch(_){toast('Speak failed');}
+};
+$('quickSpeakInput').onkeydown=e=>{if(e.key==='Enter')$('btnQuickSpeak').click();};
+
+async function sendChat(){
+  const p=$('chatInput').value.trim();if(!p)return;
+  $('chatInput').value='';
+  toast('Zoth thinking...');
+  try{await api('/api/chat',{prompt:p,speak:true});pollCompanion();}catch(_){toast('Chat error');}
+}
+$('btnChatSend').onclick=sendChat;
+$('chatInput').onkeydown=e=>{if(e.key==='Enter')sendChat();};
+$('btnClearChat').onclick=async()=>{await api('/api/chat/clear',{});pollCompanion();toast('Chat cleared');};
+$('btnBoardRec').onclick=async()=>{await api('/api/voice/record',{ms:5500});toast('Listening on board mic (5.5s)...');};
+$('btnBargeAi').onclick=async()=>{await api('/api/voice/barge-in',{});toast('Interrupted');};
+
+$('selModel').onchange=()=>api('/api/board/control',{model:$('selModel').value}).then(()=>toast('Model updated'));
+$('selVoiceMode').onchange=()=>api('/api/board/control',{voice_mode:$('selVoiceMode').value}).then(()=>toast('Voice mode updated'));
+$('selVoice').onchange=()=>api('/api/board/control',{voice:$('selVoice').value}).then(()=>toast('Voice updated'));
+$('rngSpeed').oninput=e=>{$('speedVal').textContent=parseFloat(e.target.value).toFixed(2)+'×';};
+$('rngSpeed').onchange=e=>api('/api/board/control',{voice_speed:parseFloat(e.target.value)});
+
+$('rngVol').oninput=e=>{state.touchedSliders.vol=Date.now();$('volVal').textContent=e.target.value+'%';};
+$('rngVol').onchange=e=>api('/api/board/control',{vol:Number(e.target.value)});
+$('rngMicGain').oninput=e=>{state.touchedSliders.mic=Date.now();$('micGainVal').textContent=e.target.value;};
+$('rngMicGain').onchange=e=>api('/api/board/control',{mic_gain:Number(e.target.value)});
+$('rngVadThresh').oninput=e=>{state.touchedSliders.vad=Date.now();$('vadThreshVal').textContent=e.target.value;};
+$('rngVadThresh').onchange=e=>api('/api/board/control',{vad_thresh:Number(e.target.value)});
+
+$('btnSobel').onclick=()=>api('/api/board/control',{sobel:!(state.snap?.board?.sobel)}).then(pollCompanion);
+$('btnReact').onclick=()=>api('/api/board/control',{react:!(state.snap?.board?.react)}).then(pollCompanion);
+$('btnPause').onclick=()=>api('/api/board/control',{paused:!(state.snap?.board?.paused)}).then(pollCompanion);
+$('btnVadToggle').onclick=()=>api('/api/board/control',{vad:!(state.snap?.board?.vad)}).then(pollCompanion);
+$('btnAudioDiag').onclick=()=>api('/api/board/control',{diag:1}).then(()=>{toast('Running ES7210/ES8311 diag...');setTimeout(pollCompanion,600);});
+$('btnPingBoard').onclick=()=>api('/api/ping',{}).then(()=>toast('Ping sent'));
+$('btnClearBoard').onclick=()=>api('/api/clear',{}).then(()=>toast('Display reset'));
+
+document.querySelectorAll('[data-timer]').forEach(b=>b.onclick=()=>api('/api/timers',{action:'add',seconds:Number(b.dataset.timer),label:b.textContent+' Timer'}).then(pollCompanion));
+$('btnAddTimer').onclick=()=>{const s=parseInt($('timerSecIn').value,10);if(s>0){$('timerSecIn').value='';api('/api/timers',{action:'add',seconds:s,label:'Timer'}).then(pollCompanion);}};
+$('btnCancelTimers').onclick=()=>api('/api/timers',{action:'cancel_all'}).then(pollCompanion);
+$('btnAddMem').onclick=()=>{const t=$('memIn').value.trim();if(t){$('memIn').value='';api('/api/memories',{action:'add',text:t}).then(pollCompanion);}};
+$('btnSpawnAgent').onclick=()=>{const t=$('agentTaskIn').value.trim();if(t){$('agentTaskIn').value='';api('/api/agents/spawn',{agent:$('selAgent').value,task:t}).then(()=>{toast('Agent dispatched');pollCompanion();});}};
+
+$('btnScanWifi').onclick=()=>fetch('/api/scan?wifi=1').then(()=>{toast('Scanning Wi-Fi...');setTimeout(refreshSurvey,2600);});
+$('btnScanBle').onclick=()=>fetch('/api/scan?ble=1').then(()=>{toast('Scanning BLE...');setTimeout(refreshSurvey,3600);});
+$('btnScanAll').onclick=()=>fetch('/api/scan?wifi=1&ble=1').then(()=>{toast('Scanning Wi-Fi + BLE...');setTimeout(refreshSurvey,4500);});
+$('btnClearSurvey').onclick=()=>fetch('/api/survey/clear').then(refreshSurvey);
+$('btnAuditRefresh').onclick=()=>refreshAudit(true);
+$('btnWifiSave').onclick=async()=>{
+  const ssid=$('wifiSsidIn').value.trim(),pass=$('wifiPassIn').value;
+  if(!ssid){toast('Enter SSID');return;}
+  await api('/api/board/wifi',{ssid,pass});
+  toast('Provisioning Wi-Fi: '+ssid);
+};
+$('btnWifiClear').onclick=()=>api('/api/board/wifi',{clear:true}).then(()=>toast('Wi-Fi cleared'));
+
+const copyText=(txt,lbl)=>{if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Copied '+lbl));else toast(txt);};
+$('btnCopyLan').onclick=()=>copyText($('urlLanBox').textContent,'LAN URL');
+$('btnCopyTs').onclick=()=>copyText($('urlTsBox').textContent,'Tailscale URL');
+$('btnCopyHttps').onclick=()=>copyText($('urlHttpsBox').textContent,'HTTPS URL');
+$('btnCopySolTip').onclick=()=>copyText(SOL_ADDR,'Solana tip address');
+
+function renderLiveFeed(d){
+  const f=state.feedFilter;
+  const chat=d.chat||[];
+  const caps=d.live_captions||[];
+  const bms=d.bookmarks||[];
+  let html='';
+  if(f==='clips'){
+    html=bms.length
+      ? bms.map(c=>`<div class="clip-card"><div class="clip-head"><span>#${c.id} · ${escHtml(c.label)}</span><span class="meta">${escHtml(c.time_str)} · ${c.duration_s}s</span></div><audio controls preload="none" src="${escHtml(c.url)}"></audio><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><span class="meta">RMS ${c.rms} · ${(c.size_bytes/1024).toFixed(1)} KB</span><div style="display:flex;gap:6px"><button class="btn btn-sm btn-accent-soft" data-export-bm="${c.id}" data-export-lbl="${escHtml(c.label)}">Export Archive</button><a class="btn btn-sm" href="${escHtml(c.url)}" download="zoth_clip_${c.id}.wav">Download .wav</a></div></div></div>`).join('')
+      : '<div class="meta">No saved clips yet — tap Bookmark 15s Clip or enable Live Captions.</div>';
+  }else if(f==='captions'){
+    html=caps.length
+      ? caps.map(c=>`<div class="cap-item"><div class="cap-meta"><span>LIVE CAPTION · ${escHtml(c.time_str)} (${c.duration_s}s)</span><a style="color:var(--accent);text-decoration:none" href="${escHtml(c.clip_url)}" download="zoth_cap_${c.id}.wav">clip .wav</a></div><div>${escHtml(c.text)}</div></div>`).join('')
+      : '<div class="meta">No live captions yet — enable Live Captions to transcribe room speech locally with Whisper.</div>';
+  }else if(f==='chat'){
+    html=chat.length
+      ? chat.slice(-8).map(c=>`<div class="msg ${c.role==='user'?'user':'assistant'}"><div class="msg-role">${escHtml(c.role)}</div><div>${escHtml(c.text)}</div></div>`).join('')
+      : '<div class="meta">No AI chat yet — Hold Ask Zoth AI or type on the AI tab.</div>';
+  }else{
+    const items=[];
+    caps.slice(0,5).forEach(c=>items.push(`<div class="cap-item"><div class="cap-meta"><span>HEARD ${escHtml(c.time_str)} (${c.duration_s}s)</span><a style="color:var(--accent);text-decoration:none" href="${escHtml(c.clip_url)}" download="zoth_cap_${c.id}.wav">clip .wav</a></div><div>${escHtml(c.text)}</div></div>`));
+    chat.slice(-4).forEach(c=>items.push(`<div class="msg ${c.role==='user'?'user':'assistant'}"><div class="msg-role">${escHtml(c.role)}</div><div>${escHtml(c.text)}</div></div>`));
+    html=items.length?items.join(''):'<div class="meta">Ready — start Live Listen-In, enable Live Captions, or control the hardware deck above.</div>';
+  }
+  if($('liveChatPreview').dataset.hash!==html){
+    $('liveChatPreview').dataset.hash=html;
+    $('liveChatPreview').innerHTML=html;
+    $('liveChatPreview').querySelectorAll('[data-export-bm]').forEach(btn=>{
+      btn.onclick=()=>triggerExport('bookmark',{bookmark_id:Number(btn.dataset.exportBm),label:btn.dataset.exportLbl||'bookmark'});
+    });
+  }
+}
+
+// ==================== DATA RENDERING ====================
+function renderCompanion(d){
+  state.snap=d;
+  const b=d.board||{},lv=d.level||{},mon=d.monitor||{},scr=d.screen||{};
+
+  $('topDot').className='dot '+(d.connected?'ok':'warn');
+  $('ledUsb').className='hw-led '+(d.connected?'is-on':'');
+  $('ledVad').className='hw-led '+(b.vad?'is-gold':'');
+  const tubeKey=(b.tube||'amber').toLowerCase();
+  const tubeCol=TUBE_HEX[tubeKey]||'#D4AF37';
+  $('ledTube').style.setProperty('--tube-col',tubeCol);
+  $('ledTubeTxt').textContent=tubeKey.toUpperCase();
+  const isMob=window.innerWidth<=460;
+  const fpsInt=Math.round(Number(b.fps||0));
+  $('topStatus').textContent=d.connected
+    ? (isMob ? `LIVE · ${fpsInt} FPS` : `USB LIVE · ${b.fps||0} FPS`+(b.stealth?' · STEALTH':'')+(b.ip&&b.ip!=='USB'?` · ${b.ip}`:''))
+    : (isMob ? 'OFFLINE' : 'BOARD OFFLINE (WATCHING USB)');
+  if(state.tab==='visuals'){
+    $('visPreviewMeta').textContent=`${(b.field||'sigil').toUpperCase()} · ${(b.ramp||'braille').toUpperCase()} · ${tubeKey.toUpperCase()}`;
+  }
+  const modeStr=MODE_NAMES[b.mode||0]||'IDLE';
+  $('topModePill').textContent=modeStr;
+  $('topModePill').className='pill-btn '+(b.mode===1||b.mode===3?'ok':'');
+
+  $('hudFieldMeta').textContent=`${(b.hud&&b.hud!=='lattice')?(b.hud.toUpperCase()+' HUD'):(b.field||'--')} · ${b.ramp||'--'} · ${b.tube||'--'}`;
+  const micGain=b.mic_gain??228;
+  const micDb=(micGain*37.5/255).toFixed(1);
+  $('hudAudioMeta').textContent=`VOL ${b.muted?'MUTE':((b.vol??75)+'%')} · MIC +${micDb}dB`;
+  $('hudMemMeta').textContent=b.psram?`PSRAM ${(b.psram/1048576).toFixed(1)} MB`:'USB';
+  if(scr.dims && scr.dims[0] && $('tftLiveImg').classList.contains('ready')){
+    $('screenBadge').textContent=scr.dims[0]>=320?'HD 320×240':'LIVE 160p';
+  }
+
+  const tempC=Number(b.temp_c||0);
+  $('telTemp').innerHTML=`TEMP <b>${tempC>0?tempC.toFixed(1)+'°C':'--°C'}</b>`;
+  $('telTemp').className='tel-pill '+(tempC>62?'warn':'ok');
+  const upS=Number(b.uptime_s||0);
+  const upFmt=upS>=3600?`${Math.floor(upS/3600)}h${String(Math.floor((upS%3600)/60)).padStart(2,'0')}m`:`${String(Math.floor(upS/60)).padStart(2,'0')}:${String(upS%60).padStart(2,'0')}`;
+  $('telUp').innerHTML=`UP <b>${upFmt}</b>`;
+  const heapK=b.heap?Math.round(b.heap/1024):0;
+  $('telHeap').innerHTML=`HEAP <b>${heapK?heapK+'K':'--'}</b>`;
+  $('telGain').innerHTML=`MIC <b>+${micDb}dB</b>`;
+  $('telUr').innerHTML=`UR <b>${b.underruns??0}</b>`;
+  $('telUr').className='tel-pill '+((b.underruns||0)>0?'warn':'ok');
+  $('hwTempKpi').textContent=tempC>0?tempC.toFixed(1)+'°C':'--°C';
+  $('hwUpKpi').textContent=upFmt;
+  $('hwMemKpi').textContent=heapK?`${heapK}K / ${((b.psram||0)/1048576).toFixed(1)}M`:'--';
+  $('hudModeBar').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.hud===(b.hud||'lattice')));
+
+  $('btnHdToggle').classList.toggle('active',!!b.hd);
+  $('btnHdToggle').textContent=b.hd?'320p':'160p';
+  $('btnStealthToggle').classList.toggle('is-danger',!!b.stealth);
+  $('btnStealthToggle').textContent=b.stealth?'Dark':'Stealth';
+  $('btnMuteSpkr').classList.toggle('btn-err-soft',!!b.muted);
+  $('btnMuteSpkr').textContent=b.muted?'Unmute':'Mute';
+
+  state.liveCaptions=!!d.live_captions_on;
+  $('btnLiveCaptions').textContent=state.liveCaptions?'Live Captions: ON':'Live Captions: OFF';
+  $('btnLiveCaptions').classList.toggle('active',state.liveCaptions);
+
+  const rms=Number(lv.rms||0);
+  const dbfs=rms>0.0001?(20*Math.log10(rms)).toFixed(1):'-80.0';
+  $('listenListeners').textContent=`${mon.listeners||0} listening · ${mon.active?'STREAMING':'STANDBY'}`;
+  $('scopeState').textContent=`MIC ${(lv.state||'silence').toUpperCase()} · ${dbfs} dBFS · FLR ${(lv.floor||0).toFixed(3)}`;
+  $('scopeStats').textContent=`DVR ${mon.dvr_sec||0}s · 16 kHz`;
+
+  const lit=Math.round(Math.min(1,lv.level||0)*24);
+  const segs=$('vuBars').children;
+  for(let i=0;i<segs.length;i++){
+    segs[i].className='vu-seg'+(i<lit?(i>20?' r':i>15?' a':' g'):'');
+  }
+
+  syncMirrorStream();
+
+  const m=d.metrics||{};
+  $('liveMetrics').textContent=`STT ${m.stt_ms||0}ms · TTFA ${m.ttfa_ms||0}ms · ${m.route||'idle'}`;
+  const chat=d.chat||[];
+  const chatHtml=chat.length
+    ? chat.map(c=>`<div class="msg ${c.role==='user'?'user':'assistant'}"><div class="msg-role">${escHtml(c.role)}</div><div>${escHtml(c.text)}</div></div>`).join('')
+    : '<div class="meta">No conversation yet — start Listen-In, Hold to Talk, or send a prompt.</div>';
+  if($('chatFeed').dataset.hash!==chatHtml){
+    $('chatFeed').dataset.hash=chatHtml;
+    $('chatFeed').innerHTML=chatHtml;
+    $('chatFeed').scrollTop=$('chatFeed').scrollHeight;
+  }
+  renderLiveFeed(d);
+
+  const personas=d.personas||[];
+  if(personas.length && !$('personaBar').children.length){
+    $('personaBar').innerHTML=personas.map(p=>`<button class="chip" data-persona="${escHtml(p.id)}">${escHtml(p.label)}</button>`).join('');
+    $('personaBar').onclick=e=>{
+      const btn=e.target.closest('[data-persona]');if(!btn)return;
+      api('/api/persona',{persona:btn.dataset.persona,announce:true}).then(()=>{toast('Persona: '+btn.textContent);pollCompanion();});
+    };
+  }
+  $('personaBar').querySelectorAll('button').forEach(btn=>btn.classList.toggle('active',btn.dataset.persona===d.persona));
+
+  const models=d.ollama_models||[];
+  const curModels=models.join('|');
+  if($('selModel').dataset.key!==curModels){
+    $('selModel').dataset.key=curModels;
+    $('selModel').innerHTML=(models.length?models:[d.model||'zoth-fast:latest']).map(x=>`<option value="${escHtml(x)}">${escHtml(x)}</option>`).join('');
+  }
+  if(d.model)$('selModel').value=d.model;
+  if(d.voice_mode)$('selVoiceMode').value=d.voice_mode;
+  if(d.voice)$('selVoice').value=d.voice;
+  $('engineStatus').textContent=`STT:${d.stt?.backend||'--'} · TTS:${d.tts?.engine||'--'}`;
+
+  $('fieldGrid').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.field===b.field));
+  $('rampGrid').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.ramp===b.ramp));
+  $('tubeGrid').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.tube===b.tube));
+  $('btnSobel').classList.toggle('active',!!b.sobel);
+  $('btnReact').classList.toggle('active',!!b.react);
+  $('btnPause').classList.toggle('active',!!b.paused);
+  $('btnVadToggle').textContent=b.vad?'Hands-Free VAD: ON':'Hands-Free VAD: OFF';
+  $('btnVadToggle').classList.toggle('active',!!b.vad);
+
+  const now=Date.now();
+  if(now-state.touchedSliders.vol>2500 && b.vol!==undefined){$('rngVol').value=b.vol;$('volVal').textContent=b.vol+'%';$('liveVolSlider').value=b.vol;$('liveVolVal').textContent=b.vol+'%';}
+  if(now-state.touchedSliders.bright>2500 && b.bright!==undefined){
+    $('tftBrightSlider').value=b.bright;$('tftBrightVal').textContent=b.bright+'%';
+    $('brightPresets').querySelectorAll('button').forEach(x=>x.classList.toggle('active',Number(x.dataset.bright)===Number(b.bright)));
+  }
+
+  const exp=d.exports||{};
+  const st=exp.storage||{};
+  const pTxt=st.passport_mounted?`Archive Drive: ${st.passport_free_gb} GB free`:'Archive: ./exports/';
+  const remoteName=st.rclone_remote||'rclone';
+  const gTxt=st.gdrive_ready?`${remoteName} ready`:(st.rclone_remote?`${remoteName} offline`:'Cloud: unset');
+  $('exportStorageEyebrow').textContent=`${pTxt} · ${gTxt}`;
+  const jobs=exp.jobs||[];
+  const jobHtml=jobs.length
+    ? jobs.slice(0,5).map(j=>{
+        const pBdg=j.passport_ok?'<span class="badge-ok">Drive</span>':(j.fallback?'<span class="badge-run">Local</span>':'');
+        let gBdg='';
+        if(j.gdrive_state==='done')gBdg='<span class="badge-ok">Cloud</span>';
+        else if(j.gdrive_state==='uploading')gBdg='<span class="badge-run">Syncing…</span>';
+        else if(j.gdrive_state==='error'||j.gdrive_state==='unavailable')gBdg=`<span class="badge-err" title="${escHtml(j.gdrive_error||'')}">Cloud err</span>`;
+        const fMain=escHtml((j.files||[])[0]||j.kind);
+        return `<div class="exp-row"><span><strong>#${j.id}</strong> ${fMain} <span class="meta">(${(j.bytes/1024).toFixed(1)} KB)</span></span><span class="exp-badges">${pBdg}${gBdg}</span></div>`;
+      }).join('')
+    : '<div class="meta">Archives snapshots, WAV clips &amp; telemetry JSON to local/external drive + optional rclone remote.</div>';
+  if($('exportJobList').dataset.hash!==jobHtml){
+    $('exportJobList').dataset.hash=jobHtml;
+    $('exportJobList').innerHTML=jobHtml;
+  }
+
+  if(now-state.touchedSliders.mic>2500 && b.mic_gain!==undefined){$('rngMicGain').value=b.mic_gain;$('micGainVal').textContent=`${b.mic_gain} (+${(b.mic_gain*37.5/255).toFixed(0)}dB)`;}
+  if(now-state.touchedSliders.vad>2500 && b.vad_thresh!==undefined){$('rngVadThresh').value=b.vad_thresh;$('vadThreshVal').textContent=b.vad_thresh;}
+
+  if(d.audio_diag && Object.keys(d.audio_diag).length){
+    $('audioDiagBox').textContent=JSON.stringify(d.audio_diag,null,2);
+  }
+
+  const timers=d.timers||[];
+  $('timerList').innerHTML=timers.length
+    ? timers.map(t=>`<div class="list-item"><span>${escHtml(t.label)} · <strong>${t.remaining_s}s</strong></span><button class="btn btn-sm btn-err-soft" data-del-timer="${t.id}">×</button></div>`).join('')
+    : '<div class="meta">No active timers.</div>';
+  $('timerList').querySelectorAll('[data-del-timer]').forEach(x=>x.onclick=()=>api('/api/timers',{action:'cancel',id:Number(x.dataset.delTimer)}).then(pollCompanion));
+
+  const mems=d.memories||[];
+  $('memList').innerHTML=mems.length
+    ? mems.map(m=>`<div class="list-item"><span>${escHtml(m.text)}</span><button class="btn btn-sm btn-err-soft" data-del-mem="${m.id}">×</button></div>`).join('')
+    : '<div class="meta">No saved memories yet.</div>';
+  $('memList').querySelectorAll('[data-del-mem]').forEach(x=>x.onclick=()=>api('/api/memories',{action:'delete',id:Number(x.dataset.delMem)}).then(pollCompanion));
+
+  const ag=d.agents||[];
+  $('agentList').innerHTML=ag.length
+    ? ag.map(a=>`<div class="list-item"><span><strong>${escHtml(a.name)}</strong> (${escHtml(a.state)})</span><span class="meta">${escHtml((a.task||'').slice(0,32))}</span></div>`).join('')
+    : '<div class="meta">No recent agent runs.</div>';
+
+  $('wifiBoardStatus').textContent=b.ip&&b.ip!=='USB'?`${b.ssid||'Wi-Fi'} (${b.ip})`:'USB ONLY';
+  if(b.wifi_pick && b.wifi_pick.ssid && !$('wifiSsidIn').value)$('wifiSsidIn').value=b.wifi_pick.ssid;
+  const rawLogs=(d.serial_log||[]);
+  const filteredLogs=state.hideFbLogs
+    ? rawLogs.filter(line=>!line.includes('"type":"fb"') && !line.includes('"rle":'))
+    : rawLogs;
+  $('serialLogBox').textContent=filteredLogs.slice(-36).join('\n')||(state.hideFbLogs?'No non-framebuffer events in buffer yet (toggle "Hide FB Frames" to inspect raw stream).':'Waiting for board serial...');
+}
+
+function renderRfBars(rssi){
+  const n=Number(rssi||-95);
+  const lvl=n>=-55?4:n>=-67?3:n>=-78?2:1;
+  const cls=lvl>=4?'hi':lvl>=2?'mid':'lo';
+  return `<span class="rf-bars" aria-hidden="true">${[4,7,10,12].map((h,idx)=>`<i style="height:${h}px" class="${idx<lvl?'on '+cls:''}"></i>`).join('')}</span>`;
+}
+function renderRfTable(){
+  const q=state.rfQuery;
+  const rows=state.rfRows.filter(r=>{
+    if(state.rfKind!=='all' && r._k!==state.rfKind)return false;
+    if(!q)return true;
+    return (`${r.SSID||''} ${r.Name||''} ${r.MAC||''} ${r.AuthMode||''}`).toLowerCase().includes(q);
+  });
+  $('rfTableBody').innerHTML=rows.length
+    ? rows.slice(0,50).map(r=>`<tr><td><span class="kind-pill ${r._k.toLowerCase()}">${r._k}</span></td><td>${escHtml(r.SSID||r.Name||'<hidden>')}</td><td>${escHtml(r.MAC||'')}</td><td>${renderRfBars(r.RSSI)}${escHtml(r.RSSI||'')} dBm</td><td>${escHtml(r.Channel||'-')} ${escHtml(r.AuthMode||'')}</td><td>${escHtml(r.src||'board')}</td></tr>`).join('')
+    : '<tr><td colspan="6" class="meta">No matching RF sightings.</td></tr>';
+}
+
+async function pollCompanion(){
+  try{renderCompanion(await api('/api/companion'));}catch(_){}
+}
+async function refreshSurvey(){
+  try{
+    const s=await api('/api/survey');
+    $('rfWifiCnt').textContent=s.unique_wifi||0;
+    $('rfBleCnt').textContent=s.unique_ble||0;
+    const rows=[...(s.devices?.wifi||[]).map(x=>({...x,_k:'WIFI'})),...(s.devices?.ble||[]).map(x=>({...x,_k:'BLE'}))];
+    rows.sort((a,b)=>(Number(b.RSSI||-100))-(Number(a.RSSI||-100)));
+    state.rfRows=rows;
+    renderRfTable();
+  }catch(_){}
+}
+async function refreshAudit(regen=false){
+  try{
+    const wd=await api('/api/wardrive/status');
+    $('wdHostBadge').textContent=`Kismet: ${wd.kismet_running?'LIVE':'Idle'} · Host:${wd.host_sightings||0}`;
+  }catch(_){}
+  try{
+    const a=await api(regen?'/api/wardrive/audit?refresh=1':'/api/wardrive/audit');
+    const s=a.summary||{};
+    $('rfOpenCnt').textContent=(s.open||0)+(s.wep||0);
+    $('rfWpsCnt').textContent=s.wps||0;
+    $('auditMdBox').textContent=a.markdown||'No audit report generated yet.';
+  }catch(_){}
+}
+async function refreshNetwork(){
+  try{
+    const n=await api('/api/network');
+    state.netInfo=n;
+    const lan=n.lan?`http://${n.lan}:${n.http_port}`:`http://${location.hostname}:${n.http_port}`;
+    const ts=n.tailscale?`http://${n.tailscale}:${n.http_port}`:'Tailscale not detected';
+    const httpsHost=n.tailscale||n.lan||location.hostname;
+    const httpsUrl=n.https_port?`https://${httpsHost}:${n.https_port}`:'HTTPS disabled';
+    $('urlLanBox').textContent=lan;
+    $('urlTsBox').textContent=ts;
+    $('urlHttpsBox').textContent=httpsUrl;
+    if(n.https_port){
+      $('btnOpenHttpsMic').href=`https://${location.hostname}:${n.https_port}`;
+      if(!window.isSecureContext && location.protocol==='http:')$('httpsMicHint').style.display='flex';
+    }
+  }catch(_){}
+  try{
+    const sys=await api('/api/system');
+    $('hostStatMeta').textContent=sys.summary||'Host OK';
+  }catch(_){}
+}
+
+setInterval(pollCompanion,900);
+pollCompanion();
+refreshNetwork();
+refreshAudit(false);
+})();
+</script>
+</body>
+</html>
