@@ -98,6 +98,17 @@ Host → Board commands (one JSON object per newline):
 - Voice & Audio: `{"rec":5500}`, `{"rec_stop":1}`, `{"stop_spk":1}`, `{"vad":1}`, `{"vad_thresh":11}`, `{"vol":80}`, `{"mic_gain":228}`, `{"sfx":"persona|alarm|coin"}`, `{"diag":"audio"}`, `{"spk_start":1,"caption":"..."}`, `{"p":"<b64-pcm16>","n":320}`, `{"spk_end":1}`
 - Display, Clock & Timers: `{"field":"merkaba","ramp":"braille","tube":"cyan"}`, `{"sobel":1}`, `{"react":1}`, `{"paused":0}`, `{"say":"..."}`, `{"reply":"..."}`, `{"chip":">ARCHITECT","chip_col":"cyan"}`, `{"clock":"11:15P"}`, `{"timer_s":120}`, `{"clear":1}`
 - RF & Network: `{"scan":"wifi"}`, `{"scan":"ble"}`, `{"scan":"all"}`, `{"wifi_ssid":"...","wifi_pass":"..."}`, `{"wifi_clear":1}`, `{"status":1}`, `{"ping":1}`
+- Opt-in WiFi CSI (off at boot, not saved): `{"csi":1}` starts, `{"csi":0}` stops. Optional `channel` (1–14, promiscuous only), `node` (1–255), `hz` (5–40, default 20). `{"status":1}` adds `csi`, `csi_mode`, `csi_ch`, `csi_hz`, `csi_frames`.
+
+### Opt-in RuView CSI bridge
+
+CSI is a capability on this same LAFVIN sketch. Boot, audio, the TFT, survey scans, saved Wi-Fi profiles, and every existing NDJSON command stay as they are until something writes `{"csi":1}\n`. Power loss or reset turns it back off. `{"csi":0}` restores the previous station: if the board was already associated, that association is kept; if CSI had to turn the radio on, the saved profile is rejoined (or Wi-Fi is turned off when none is saved). Profiles in NVS are not rewritten. Survey scans are refused while CSI is on (`{"type":"survey","state":"blocked","reason":"csi"}`) because both use the radio.
+
+While CSI is on the UART carries normal NDJSON lines plus raw ADR-018 frames. Each frame is the RuView ESP32 layout (magic `0xC5110001`, bytes `01 00 11 C5`, 20-byte little-endian header, then the raw ESP-IDF I/Q buffer) followed by one extra `0x0A` that is **not** part of the frame. That newline keeps the lattice host's line reader from gluing the next JSON object onto the binary. The host drops non-printable fragments. A phone parser must scan the byte stream for the magic and consume exactly `20 + n_antennas * n_subcarriers * 2` bytes (`n_antennas` is 1), then resync. I/Q bytes are copied unchanged from the driver; if the hardware marks the first word invalid, those 4 bytes are zeroed and header flag bit 5 is set.
+
+This bridge does **not** emit ADR-039 compressed CSI (`0xC5110005`). The phone must accept raw ADR-018. Turning CSI on also prints one ASCII line, `pixel-ruview csi`, which the dedicated firmware used as its identity. It is not printed at boot.
+
+Opening the CP2102 often pulses DTR and resets the board, which clears CSI. After boot the phone (or the lattice host) has to send `{"csi":1}` again. One firmware flash of this sketch keeps the lattice features; CSI is the extra mode.
 
 ---
 

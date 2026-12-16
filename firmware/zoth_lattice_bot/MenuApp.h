@@ -455,6 +455,12 @@ static void navBack() {
 }
 
 static void runScanFromMenu(const char* kind) {
+  if (survey::csiHoldScan) {
+    Serial.println("{\"type\":\"survey\",\"state\":\"blocked\",\"reason\":\"csi\"}");
+    toast("TURN CSI OFF TO SCAN", 2200);
+    audio.playSfx("error");
+    return;
+  }
   toast(strcmp(kind, "ble") == 0 ? "SCANNING BLE (6S)..." : "SCANNING WIFI...", 12000);
   render();
   Serial.printf("{\"type\":\"survey\",\"state\":\"busy\",\"kind\":\"%s\"}\n", kind);
