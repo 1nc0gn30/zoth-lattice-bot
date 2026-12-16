@@ -18,7 +18,8 @@
    - Full NDJSON command surface (`ping`, `clear`, `status`, `field`, `ramp`,
      `tube`, `sobel`, `react`, `paused`, `vol`, `mic_gain`, `sfx`, `say`,
      `reply`, `chip`, `mode`, `rec`, `rec_stop`, `vad`, `scan`, `spawn`,
-     `diag`, `spk_start`, `spk`, `spk_end`).
+     `diag`, `spk_start`, `spk`, `spk_end`, `csi`).
+   - Opt-in WiFi CSI (`{"csi":1}` / `{"csi":0}`), off at boot, not saved in NVS.
    ========================================================================== */
 #define LATTICE_FAST_FLOAT 1
 #include <Arduino.h>
@@ -909,7 +910,8 @@ static void emitStatus() {
                 "\"sobel\":%s,\"react\":%s,\"paused\":%s,\"vol\":%u,"
                 "\"mic_gain\":%u,\"vad\":%s,\"vad_thresh\":%u,\"mode\":%d,\"fps\":%.1f,"
                 "\"mon\":%s,\"mon_passive\":%s,\"mirror\":%s,\"hd\":%s,\"stealth\":%s,\"muted\":%s,"
-                "\"menu_open\":%s,\"menu_page\":\"%s\"}\n",
+                "\"menu_open\":%s,\"menu_page\":\"%s\","
+                "\"csi\":%s,\"csi_mode\":\"%s\",\"csi_ch\":%u,\"csi_hz\":%u,\"csi_frames\":%u}\n",
                 zlink.ip().c_str(), ZothLink::jsonEscape(zlink.wifiSsid()).c_str(),
                 (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getFreePsram(),
                 g_audioOk ? "true" : "false",
@@ -934,7 +936,12 @@ static void emitStatus() {
                 g_stealthMode ? "true" : "false",
                 audio.muted() ? "true" : "false",
                 menuapp::isOpen() ? "true" : "false",
-                menuapp::pageName(menuapp::currentPage()));
+                menuapp::pageName(menuapp::currentPage()),
+                csi::enabled() ? "true" : "false",
+                csi::modeName(),
+                (unsigned)csi::channel(),
+                (unsigned)csi::hz(),
+                (unsigned)csi::frames());
 }
 
 static void processSerialLine(const String& line) {
@@ -1342,8 +1349,28 @@ static void processSerialLine(const String& line) {
   }
   if (changed) { markDirty(); emitFace(); return; }
 
+  /* ---- Opt-in WiFi CSI (off unless this command is sent) -------------- */
+  if (jsonInt(line, "csi", ival)) {
+    if (ival) {
+      if (!zlink.online()) zlink.pauseWifiRetry();
+      int ch = -1, node = -1, hz = -1;
+      jsonInt(line, "channel", ch);
+      jsonInt(line, "node", node);
+      jsonInt(line, "hz", hz);
+      csi::start(ch, node, hz);
+    } else {
+      bool took = csi::stop();
+      zlink.releaseRadioAfterCsi(took);
+    }
+    return;
+  }
+
   /* ---- RF Survey Scan -------------------------------------------------- */
   if (jsonStr(line, "scan", val)) {
+    if (survey::csiHoldScan) {
+      Serial.println("{\"type\":\"survey\",\"state\":\"blocked\",\"reason\":\"csi\"}");
+      return;
+    }
     g_bot.mode = panel::MODE_SCAN;
     renderFrame((millis() - g_t0) / 1000.0f);
     Serial.printf("{\"type\":\"survey\",\"state\":\"busy\",\"kind\":\"%s\"}\n", val.c_str());
@@ -1649,6 +1676,7 @@ void setup() {
 
 /* -------------------------------------------------------------------- loop -*/
 void loop() {
+  csi::poll();
   handleSerial();
   handleButtons();
   if (g_spkStreamOpen) {

@@ -43,6 +43,10 @@ struct Sighting {
 volatile Busy     state   = IDLE;
 volatile uint32_t scanned = 0;   /* emitters seen (incl. dropped) */
 volatile uint32_t stored  = 0;   /* emitters streamed to host */
+/* Set by the opt-in CSI bridge while it owns the radio. Default false, so
+   scans and the station reconnect loop behave exactly as before. */
+volatile bool     csiHoldScan = false;
+volatile bool     csiHoldReconnect = false;
 Sighting          cache[SURVEY_CACHE_MAX];
 int               cacheCount = 0;
 int               wifiCount  = 0;
@@ -233,6 +237,10 @@ static void runBleScan(int secs = 6) {
 #endif // CONFIG_BT_ENABLED
 
 static bool run(const String& what) {
+  if (csiHoldScan) {
+    Serial.println("{\"type\":\"survey\",\"state\":\"blocked\",\"reason\":\"csi\"}");
+    return false;
+  }
   bool doWifi = (what == "all" || what == "wifi");
   bool doBle  = (what == "all" || what == "ble");
   if (!doWifi && !doBle) return false;

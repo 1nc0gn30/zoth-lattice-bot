@@ -21,6 +21,7 @@
 #include "bot_secrets.h"
 #include "AudioDuplex.h"
 #include "SurveyScan.h"
+#include "CsiBridge.h"
 
 #ifndef ZOTH_HOST
 #define ZOTH_HOST     "127.0.0.1"
@@ -200,7 +201,30 @@ public:
 
   int wifiRssi() const { return online() ? WiFi.RSSI() : 0; }
 
+  /* Abort an in-flight join without erasing NVS profiles. CSI calls this
+     only when the station is not already associated. */
+  void pauseWifiRetry() {
+    if (WiFi.status() != WL_CONNECTED) WiFi.disconnect(false, false);
+    _wifiTrying = false;
+    _lastWifiRetry = millis();
+  }
+
+  /* After {"csi":0}, resume the saved station if CSI had turned the radio on
+     from idle. A live association is left alone. NVS profiles are not rewritten. */
+  void releaseRadioAfterCsi(bool tookRadio) {
+    if (!tookRadio) return;
+    _wifiTrying = false;
+    if (_wifiConfigured && _wifiSsid.length() && _wifiSsid != "REPLACE_ME") {
+      _connectNow(6000);
+    } else {
+      WiFi.disconnect(false, false);
+      WiFi.mode(WIFI_OFF);
+      Serial.println("WIFI unconfigured — USB-Serial companion mode");
+    }
+  }
+
   void clearWifiCredentials() {
+    csi::stop();
     Preferences wp;
     if (wp.begin("zothwifi", false)) {
       wp.clear();
@@ -227,8 +251,9 @@ public:
       _saying = false;
     }
 
-    // Gentle non-spam Wi-Fi retry only when configured and NOT scanning RF.
-    if (_wifiConfigured && !online() && survey::state == survey::IDLE) {
+    // Gentle non-spam Wi-Fi retry only when configured, not scanning, and not
+    // parked by the opt-in CSI bridge (which is off unless {"csi":1}).
+    if (_wifiConfigured && !online() && survey::state == survey::IDLE && !survey::csiHoldReconnect) {
       uint32_t now = millis();
       if (_wifiTrying) {
         if (now - _wifiTryStart > 6000) {
@@ -393,6 +418,7 @@ private:
       _wifiBackoffMs = 45000;
       Serial.printf("WIFI ok ip=%s rssi=%d\n", WiFi.localIP().toString().c_str(), WiFi.RSSI());
       if (MDNS.begin("zoth-lattice")) MDNS.addService("http", "tcp", WEB_SERVER_PORT);
+      csi::onStationChanged();
       return true;
     }
     WiFi.disconnect(false, false);
@@ -400,6 +426,7 @@ private:
     _lastWifiRetry = millis();
     _wifiBackoffMs = 45000;
     Serial.println("WIFI offline — running USB-Serial companion mode");
+    csi::onStationChanged();
     return false;
   }
 
@@ -483,6 +510,11 @@ private:
       bool b = _server.arg("ble") == "1" || _server.arg("ble") == "true";
       String kind = (w && b) ? "all" : (w ? "wifi" : (b ? "ble" : ""));
       if (!kind.length()) { _server.send(400, "application/json", "{\"error\":\"pass wifi=1 or ble=1\"}"); return; }
+      if (survey::csiHoldScan) {
+        _server.send(409, "application/json", "{\"ok\":false,\"error\":\"csi\"}");
+        Serial.println("{\"type\":\"survey\",\"state\":\"blocked\",\"reason\":\"csi\"}");
+        return;
+      }
       _server.send(200, "application/json", "{\"ok\":true,\"kind\":\"" + kind + "\"}");
       survey::run(kind);
     });

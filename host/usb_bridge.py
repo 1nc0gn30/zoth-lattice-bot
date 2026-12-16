@@ -32,6 +32,21 @@ try:
 except ImportError:
     serial = None  # type: ignore
 
+
+def lattice_line_is_text(raw: bytes) -> bool:
+    """True for lattice NDJSON and boot logs. False for raw ADR-018 CSI bytes.
+
+    CSI frames are binary and may contain 0x0A, so readline() can hand the
+    bridge a fragment. Those fragments are dropped. Printable non-JSON lines
+    (boot logs) are still returned to the caller.
+    """
+    if not raw:
+        return False
+    body = raw.rstrip(b"\r\n")
+    if not body.strip(b" \t"):
+        return False
+    return all(b == 9 or 32 <= b <= 126 for b in body)
+
 try:
     from host import audio_codec_ul, voice_tools, zoth_agents
     from host.ai_brain import ZothBrain, list_ollama_models
@@ -662,7 +677,7 @@ class USBCompanionBridge:
                     pass
                 time.sleep(1.5)
                 continue
-            if not raw:
+            if not raw or not lattice_line_is_text(raw):
                 continue
             line = raw.decode("utf-8", "replace").strip()
             if not line:
@@ -780,6 +795,20 @@ class USBCompanionBridge:
                     self.screen_hub.update(png, w=w, h=h)
             return
 
+        if t == "csi":
+            with self._state_lock:
+                self._board_state["csi"] = obj.get("state") == "on"
+                if "csi_mode" in obj:
+                    self._board_state["csi_mode"] = obj.get("csi_mode")
+                if "channel" in obj:
+                    self._board_state["csi_ch"] = obj.get("channel")
+                if "hz" in obj:
+                    self._board_state["csi_hz"] = obj.get("hz")
+                if "frames" in obj:
+                    self._board_state["csi_frames"] = obj.get("frames")
+                self._serial_log.append(line[:200])
+            return
+
         if t in ("status", "face", "pong", "boot", "wifi"):
             with self._state_lock:
                 for k in ("app", "ver", "ip", "ssid", "es7210", "floor", "temp_c",
@@ -787,7 +816,7 @@ class USBCompanionBridge:
                           "bright", "field", "ramp", "tube", "sobel", "react", "paused", "vol",
                           "mic_gain", "vad", "vad_thresh", "mode", "fps", "menu_open",
                           "menu_page", "mon", "mon_passive", "mirror", "hd", "stealth",
-                          "muted"):
+                          "muted", "csi", "csi_mode", "csi_ch", "csi_hz", "csi_frames"):
                     if k in obj:
                         self._board_state[k] = obj[k]
                 if t != "status":
