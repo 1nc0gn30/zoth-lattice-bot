@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Zoth Lattice</string>
+    <string name="host">Host</string>
+    <string name="close">Close</string>
+    <string name="setup_title">Companion host</string>
+    <string name="host_hint">http://100.x.x.x:8000</string>
+    <string name="use_http">HTTP :8000</string>
+    <string name="use_https">HTTPS :8444</string>
+    <string name="trust_label">Trust this host\'s self-signed certificate (needed for the microphone on port 8444)</string>
+    <string name="save_open">Save and open</string>
+    <string name="host_required">Enter the computer\'s LAN or Tailscale address first.</string>
+    <string name="host_invalid">Use a host like 100.x.x.x or a full URL such as https://100.x.x.x:8444.</string>
+    <string name="missing_deck">The bundled deck is missing from this install.</string>
+    <string name="unreachable">Can\'t reach %1$s. Start the companion with --lan, and keep this phone on that LAN or the same Tailscale network. Tap to edit the host.</string>
+    <string name="cert_rejected">The certificate for this host was rejected. Edit the host and leave certificate trust on for port 8444.</string>
+    <string name="page_error">Couldn\'t open the page: %1$s</string>
+    <string name="saved_download">Saved %1$s to Downloads</string>
+    <string name="download_failed">Download failed: %1$s</string>
+    <string name="mic_denied">Microphone permission is off, so intercom and voice ask can\'t hear you. Enable the mic for Zoth Lattice in system settings.</string>
+    <string name="no_browser">No app can open that link.</string>
+    <string name="deck_description">Zoth Lattice deck</string>
+    <string name="help">This app opens the Zoth Lattice deck bundled from the companion\'s web UI. The screen mirror, listen-in, chat, and the rest of the controls call that computer on the same /api routes a browser tab uses.\n\nEnter the computer\'s LAN address (192.168.x.x) or its Tailscale address (100.x.x.x or a MagicDNS name). HTTP port 8000 is the normal deck. HTTPS port 8444 is what the phone microphone and intercom need.\n\nThe certificate on 8444 is self-signed and changes each time the companion starts. With the trust box checked, this app accepts that certificate only for the host you save here.\n\nOn the computer, start ./scripts/start_companion.sh --lan --https-port 8444. A loopback-only server (127.0.0.1) is not reachable from the phone.</string>
+</resources>
