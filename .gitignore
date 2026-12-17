@@ -28,3 +28,13 @@ build/
 .arduino/
 shots/
 *.ppm
+
+# Android app (deck HTML is copied from host/web_ui.html at build time)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/captures/
+android/app/src/main/assets/web_ui.html
+*.apk

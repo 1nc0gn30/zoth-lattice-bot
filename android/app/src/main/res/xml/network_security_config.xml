@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Port 8000 is the same cleartext deck a phone browser opens.
+         A Tailscale address is still encrypted by the tailnet. The
+         self-signed certificate on 8444 is accepted in the WebView only
+         for the host saved in the app, not via this trust store. -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
